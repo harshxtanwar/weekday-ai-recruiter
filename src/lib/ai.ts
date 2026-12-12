@@ -197,10 +197,10 @@ Fill every field the candidate actually answered. Rules:
 
 const SummarySchema = z.object({
   fitScore: z.number().describe("0-100 fit against the JD based on resume + call. Be calibrated, not generous."),
-  fitRationale: z.string().describe("2-3 sentences"),
-  greenFlags: z.array(z.string()),
-  redFlags: z.array(z.string()),
-  nextStep: z.string().describe("Concrete next action for the recruiter or account manager"),
+  fitRationale: z.string().describe("Max 2 short sentences"),
+  greenFlags: z.array(z.string()).describe("Max 4, each under 12 words"),
+  redFlags: z.array(z.string()).describe("Max 4, each under 12 words"),
+  nextStep: z.string().describe("One concrete next action, under 20 words"),
   suggestedStatus: z.enum(STATUSES),
   stillMissing: z.array(z.string()).describe("IC questions or client questions still unanswered that the recruiter should follow up on"),
 });
