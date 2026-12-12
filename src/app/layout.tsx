@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Screenpilot
             </Link>
             <div className="hidden items-center gap-5 text-muted sm:flex">
-              <Link href="/#insights" className="hover:text-ink">What I saw</Link>
+              <Link href="/#insights" className="hover:text-ink">Insights</Link>
               <Link href="/#how" className="hover:text-ink">How it works</Link>
               <Link href="/#architecture" className="hover:text-ink">Architecture</Link>
               <Link href="/prd" className="hover:text-ink">PRD</Link>
