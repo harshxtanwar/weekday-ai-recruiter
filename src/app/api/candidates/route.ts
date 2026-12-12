@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { logEvent, sql } from "@/lib/db";
+import { saveFile } from "@/lib/files";
 import { fail } from "@/lib/http";
 
 const MAX_PDF_BYTES = 3 * 1024 * 1024; // stays under Vercel's 4.5 MB body limit
@@ -24,19 +25,25 @@ export async function POST(req: Request) {
     const name = s("name");
     if (!name) return NextResponse.json({ error: "Candidate name is required." }, { status: 400 });
 
-    let pdfB64: string | null = null;
+    let pdf: Buffer | null = null;
     const file = form.get("resumeFile");
     if (file instanceof File && file.size > 0) {
       if (file.type !== "application/pdf") return NextResponse.json({ error: "Resume must be a PDF (or paste text)." }, { status: 400 });
       if (file.size > MAX_PDF_BYTES) return NextResponse.json({ error: "PDF is larger than 3 MB." }, { status: 400 });
-      pdfB64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+      pdf = Buffer.from(await file.arrayBuffer());
     }
     const resumeText = s("resumeText");
-    const hasResume = !!(pdfB64 || resumeText);
+    const hasResume = !!(pdf || resumeText);
 
-    const [row] = (await sql()`insert into candidates (job_id, name, phone, resume_text, resume_pdf_b64, resume_shared, prior_ic, status)
-      values (${jobId}, ${name}, ${s("phone")}, ${resumeText}, ${pdfB64}, ${hasResume}, ${s("priorIc")}, 'To be called')
+    const [row] = (await sql()`insert into candidates (job_id, name, email, phone, resume_text, resume_shared, resume_source, resume_received_at, prior_ic, status)
+      values (${jobId}, ${name}, ${s("email")?.toLowerCase() ?? null}, ${s("phone")}, ${resumeText}, ${hasResume},
+              ${hasResume ? "uploaded" : null}, ${hasResume ? new Date().toISOString() : null}, ${s("priorIc")}, 'To be called')
       returning id`) as { id: number }[];
+    if (pdf) {
+      const path = await saveFile(`resumes/${row.id}-${Date.now()}.pdf`, pdf, "application/pdf");
+      await sql()`update candidates set resume_path = ${path} where id = ${row.id}`;
+    }
+    await logEvent(row.id, "created", hasResume ? "Added to queue with resume" : "Added to queue, resume pending");
     return NextResponse.json({ id: row.id });
   } catch (e) {
     return fail(e);

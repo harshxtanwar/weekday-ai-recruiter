@@ -25,9 +25,12 @@ export type Candidate = {
   id: number;
   job_id: number;
   name: string;
+  email: string | null;
   phone: string | null;
   resume_text: string | null;
-  resume_pdf_b64: string | null;
+  resume_path: string | null;
+  resume_source: string | null;
+  resume_received_at: string | null;
   resume_shared: boolean | null;
   status: Status;
   caller_notes: string | null;
@@ -40,20 +43,16 @@ export type Candidate = {
   updated_at: string;
 };
 
-export type CandidateRow = Omit<Candidate, "resume_pdf_b64"> & {
-  has_pdf: boolean;
-  company: string;
-  role: string;
-};
+export type CandidateRow = Candidate & { company: string; role: string };
+
+export type Recording = { id: number; candidate_id: number; content_type: string; duration_sec: number | null; source: string; created_at: string };
+export type Event = { id: number; candidate_id: number | null; type: string; detail: string | null; created_at: string };
 
 export async function listCandidates(): Promise<CandidateRow[]> {
-  const rows = await sql()`
-    select c.id, c.job_id, c.name, c.phone, c.resume_text, c.resume_shared, c.status,
-           c.caller_notes, c.prior_ic, c.prep, c.transcript, c.answers, c.summary, c.created_at, c.updated_at,
-           (c.resume_pdf_b64 is not null) as has_pdf, j.company, j.role
+  return (await sql()`
+    select c.*, j.company, j.role
     from candidates c join jobs j on j.id = c.job_id
-    order by c.updated_at desc`;
-  return rows as CandidateRow[];
+    order by c.updated_at desc`) as CandidateRow[];
 }
 
 export async function getCandidate(id: number): Promise<(Candidate & { job: Job }) | null> {
@@ -65,4 +64,32 @@ export async function getCandidate(id: number): Promise<(Candidate & { job: Job 
 
 export async function listJobs(): Promise<Job[]> {
   return (await sql()`select * from jobs order by created_at desc`) as Job[];
+}
+
+export async function logEvent(candidateId: number, type: string, detail: string) {
+  await sql()`insert into events (candidate_id, type, detail) values (${candidateId}, ${type}, ${detail})`;
+}
+
+export async function listEvents(candidateId: number): Promise<Event[]> {
+  return (await sql()`select * from events where candidate_id = ${candidateId} order by created_at desc, id desc limit 50`) as Event[];
+}
+
+export async function listRecordings(candidateId: number): Promise<Recording[]> {
+  return (await sql()`select id, candidate_id, content_type, duration_sec, source, created_at from recordings
+    where candidate_id = ${candidateId} order by created_at desc`) as Recording[];
+}
+
+/** Today's numbers for the queue header (IST day). */
+export async function todayMetrics() {
+  const [m] = (await sql()`
+    with today as (select * from events where created_at >= date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')
+    select
+      (select count(*)::int from today where type = 'call_started') as dials,
+      (select count(*)::int from today where type = 'call_ended') as connected,
+      (select count(*)::int from today where type = 'status' and detail like '%→ Completed all info') as completed,
+      (select count(*)::int from today where type = 'status' and detail like '%→ Resume follow up') as resume_fu,
+      (select count(*)::int from today where type = 'resume') as resumes_in,
+      (select coalesce(round(avg(detail::numeric)), 0)::int from today where type = 'wrapup') as avg_wrapup_sec
+  `) as { dials: number; connected: number; completed: number; resume_fu: number; resumes_in: number; avg_wrapup_sec: number }[];
+  return m;
 }

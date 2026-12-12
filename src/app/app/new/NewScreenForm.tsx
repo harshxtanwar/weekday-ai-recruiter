@@ -57,6 +57,7 @@ export default function NewScreenForm({ jobs }: { jobs: { id: number; label: str
         <div className="grid gap-3 sm:grid-cols-2">
           <input name="name" className="input" placeholder="Full name" required />
           <input name="phone" className="input" placeholder="Phone" />
+          <input name="email" type="email" className="input sm:col-span-2" placeholder="Email (resume replies are matched on this)" />
         </div>
         <div className="flex gap-2 text-sm">
           <button type="button" onClick={() => setResumeMode("pdf")} className={resumeMode === "pdf" ? "btn-primary py-1" : "btn-ghost py-1"}>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FitBadge, StatusChip } from "@/components/StatusChip";
-import { listCandidates, type CandidateRow } from "@/lib/db";
+import { listCandidates, todayMetrics, type CandidateRow } from "@/lib/db";
 import { IC_QUESTIONS, STATUSES, type Status } from "@/lib/ic";
 
 export default function QueuePage() {
@@ -33,21 +33,23 @@ function completion(c: CandidateRow) {
 
 async function Queue() {
   await connection();
-  const rows = await listCandidates();
+  const [rows, m] = await Promise.all([listCandidates(), todayMetrics()]);
   const counts = Object.fromEntries(STATUSES.map((s) => [s, rows.filter((r) => r.status === s).length])) as Record<Status, number>;
-  const attempted = rows.filter((r) => r.status !== "To be called").length;
-  const converted = rows.filter((r) => r.status === "Completed all info" || r.status === "Resume follow up").length;
-
+  const converted = m.completed + m.resume_fu;
+  const conversion = m.connected ? Math.round((converted / m.connected) * 100) : 0;
   const groups = STATUSES.filter((s) => counts[s] > 0).map((s) => ({ status: s, rows: rows.filter((r) => r.status === s) }));
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="In queue" value={rows.length} />
-        <Stat label="To be called" value={counts["To be called"]} />
-        <Stat label="Attempted today" value={attempted} />
-        <Stat label="Conversion (team target 80%)" value={attempted ? `${Math.round((converted / attempted) * 100)}%` : "-"} />
+      <div className="mt-6 grid gap-3 md:grid-cols-4">
+        <Target label="Dials today" value={m.dials} target={40} suffix="" note={`${m.connected} connected`} />
+        <Target label="Conversion" value={conversion} target={80} suffix="%" note={`${m.completed} complete · ${m.resume_fu} resume FU`} />
+        <Stat label="Left to call" value={counts["To be called"] + counts["Call scheduled for later"]} note={`${counts["First follow up"] + counts["Second follow up"] + counts["Final follow up"]} in follow-up`} />
+        <Stat label="Resumes" value={counts["Resume follow up"]} note={`pending · ${m.resumes_in} arrived today`} />
       </div>
+      {m.avg_wrapup_sec > 0 && (
+        <p className="mt-2 text-xs text-muted">Avg hang-up → status set: <b className="text-ink">{m.avg_wrapup_sec}s</b></p>
+      )}
 
       <div className="mt-8 space-y-8">
         {groups.map((g) => (
@@ -108,11 +110,33 @@ async function Queue() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
     <div className="card px-4 py-3">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-1 text-2xl font-semibold">{value}</div>
+      {note && <div className="mt-1 text-xs text-muted">{note}</div>}
+    </div>
+  );
+}
+
+function Target({ label, value, target, suffix, note }: { label: string; value: number; target: number; suffix: string; note: string }) {
+  const pct = Math.min(100, (value / target) * 100);
+  const hit = value >= target;
+  return (
+    <div className="card px-4 py-3">
+      <div className="flex items-baseline justify-between text-xs text-muted">
+        <span>{label}</span>
+        <span>target {target}{suffix}</span>
+      </div>
+      <div className="mt-1 text-2xl font-semibold">
+        {value}{suffix}
+        <span className="text-sm font-normal text-muted"> / {target}{suffix}</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+        <div className={`h-full ${hit ? "bg-emerald-500" : "bg-gold"}`} style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-1 text-xs text-muted">{note}</div>
     </div>
   );
 }

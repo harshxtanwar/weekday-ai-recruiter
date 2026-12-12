@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getCandidate } from "@/lib/db";
+import { getCandidate, listEvents, listRecordings } from "@/lib/db";
 import Workspace from "./Workspace";
 
 export default function CandidatePage(props: PageProps<"/app/c/[id]">) {
@@ -17,6 +17,6 @@ async function Loader({ params }: PageProps<"/app/c/[id]">) {
   const { id } = await params;
   const c = await getCandidate(Number(id));
   if (!c) notFound();
-  const { resume_pdf_b64, ...rest } = c;
-  return <Workspace initial={{ ...rest, has_pdf: !!resume_pdf_b64 }} />;
+  const [events, recordings] = await Promise.all([listEvents(c.id), listRecordings(c.id)]);
+  return <Workspace initial={{ ...c, events, recordings }} />;
 }

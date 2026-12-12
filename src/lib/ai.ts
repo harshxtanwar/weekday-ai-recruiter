@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { Job } from "./db";
+import { readFile } from "./files";
 import {
   IC_QUESTIONS,
   STATUSES,
@@ -17,7 +18,7 @@ const MODEL = "claude-opus-5-5";
 let _client: Anthropic | null = null;
 const getClient = () => (_client ??= new Anthropic());
 
-type Resume = { text?: string | null; pdfB64?: string | null };
+type Resume = { text?: string | null; path?: string | null };
 type Effort = "low" | "medium" | "high";
 
 const SYSTEM = `You are the AI co-pilot for Weekday's Recruiter Phone Screening (RPS) team in India.
@@ -26,12 +27,13 @@ Weekday recruiters call candidates who replied to outbound campaigns and collect
 House style for answers: minimal and crisp, like "45 days", "Yes", "30 days", "No, one in pipeline",
 "Bangalore". Money is in LPA (lakhs per annum). Never invent facts: if something was not said, leave it null.`;
 
-function resumeBlocks(resume: Resume): Anthropic.Beta.BetaContentBlockParam[] {
-  if (resume.pdfB64) {
+async function resumeBlocks(resume: Resume): Promise<Anthropic.Beta.BetaContentBlockParam[]> {
+  const file = resume.path ? await readFile(resume.path) : null;
+  if (file) {
     return [
       {
         type: "document",
-        source: { type: "base64", media_type: "application/pdf", data: resume.pdfB64 },
+        source: { type: "base64", media_type: "application/pdf", data: file.data.toString("base64") },
         title: "Candidate resume",
       },
     ];
@@ -82,15 +84,15 @@ const PrepSchema = z.object({
   gaps: z
     .array(
       z.object({
-        issue: z.string().describe("The gap or oddity, e.g. 'Only ~2.5 yrs experience for a Tech Lead role'"),
-        whyItMatters: z.string(),
-        question: z.string().describe("A polite, natural question the recruiter can ask on the call"),
+        issue: z.string().describe("Headline under 10 words, e.g. 'Experience below the 6+ yrs asked'"),
+        whyItMatters: z.string().describe("Under 15 words"),
+        question: z.string().describe("A broad, open, non-leading question under 25 words that lets the candidate explain"),
       }),
     )
-    .describe("1-3 gaps, oddities or mismatches vs the JD: employment gaps, short stints, seniority mismatch, title/claim inconsistencies, missing must-have skills."),
+    .describe("1-2 things worth probing: experience vs the JD, employment gaps, short stints, resume inconsistencies, missing must-haves. Broad, not nit-picky."),
   roleQuestions: z
-    .array(z.object({ question: z.string(), why: z.string() }))
-    .describe("2-4 short role-specific screening questions derived from the JD's must-haves. Not technical interview questions; things a non-technical recruiter can ask and judge."),
+    .array(z.object({ question: z.string().describe("Under 18 words, open-ended"), why: z.string().describe("Under 10 words") }))
+    .describe("2-3 broad role questions from the JD's must-haves that a non-technical recruiter can ask and judge."),
   opener: z.string().describe("A 2-sentence call opener: 'Hi <name>, this is <recruiter> from Weekday, calling on behalf of <company> for the <role> role...'"),
 });
 
@@ -98,13 +100,13 @@ export async function prepScreen(job: Job, resume: Resume): Promise<Prep> {
   return call(
     PrepSchema,
     [
-      ...resumeBlocks(resume),
+      ...(await resumeBlocks(resume)),
       {
         type: "text",
         text: `${jobBlock(job)}
 
 Prepare this recruiter for a 5-minute phone screen. Read the resume against the JD.
-Find the most important gap or oddity worth one question (be specific, cite dates/years).
+Keep everything short and scannable. Pick the 1-2 broad things worth probing; ask open questions, don't interrogate.
 The standard 15 IC questions and the client's extra questions are asked anyway; do not repeat them in roleQuestions.`,
       },
     ],
@@ -218,7 +220,7 @@ export async function summarize(
   return call(
     SummarySchema,
     [
-      ...resumeBlocks(resume),
+      ...(await resumeBlocks(resume)),
       {
         type: "text",
         text: `${jobBlock(job)}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { summarize } from "@/lib/ai";
-import { getCandidate, sql } from "@/lib/db";
+import { getCandidate, logEvent, sql } from "@/lib/db";
 import { fail, idFrom } from "@/lib/http";
 
 export async function POST(_req: Request, ctx: RouteContext<"/api/candidates/[id]/summary">) {
@@ -10,7 +10,7 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/candidates/[id
     if (!c) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const summary = await summarize(
       c.job,
-      { text: c.resume_text, pdfB64: c.resume_pdf_b64 },
+      { text: c.resume_text, path: c.resume_path },
       c.prep,
       c.answers ?? {},
       c.transcript ?? "",
@@ -18,6 +18,7 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/candidates/[id
       c.prior_ic,
     );
     await sql()`update candidates set summary = ${JSON.stringify(summary)}, updated_at = now() where id = ${id}`;
+    await logEvent(id, "summary", `Summary written · fit ${summary.fitScore}`);
     return NextResponse.json({ summary });
   } catch (e) {
     return fail(e);
