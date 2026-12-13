@@ -44,7 +44,7 @@ const BUILD: { icon: IconName; name: string; kind: "Agent" | "Platform"; trigger
 export default function Prd() {
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-12 print:max-w-none print:px-0 print:py-0">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-12 flex flex-wrap items-center justify-between gap-6 print:mb-4">
         <div>
           <p className="label">PRD · Weekday founder&apos;s office work trial</p>
           <h1 className="mt-2 text-5xl font-semibold tracking-tight print:text-3xl">Screenpilot</h1>

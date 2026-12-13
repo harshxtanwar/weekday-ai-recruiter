@@ -95,7 +95,7 @@ export default function Doc() {
         <p className="label">Design doc · the one-page PRD is at <a href="/prd" className="underline">/prd</a></p>
         <h1 className="mt-2 text-5xl font-semibold tracking-tight">Screenpilot</h1>
         <p className="mt-3 text-xl text-muted">An AI co-pilot for Weekday&apos;s recruiter phone screens.</p>
-        <div className="mt-6"><Link href="/app" className="btn-primary">Open the app</Link></div>
+        <div className="mb-12 mt-6"><Link href="/app" className="btn-primary">Open the app</Link></div>
 
         <Sec id="today" n={1} title="How screening works today" lead="A client shares a role. Weekday finds candidates in its database, reaches out, and a caller screens everyone who replies “interested”.">
           <StoryFlow mode="today" />
