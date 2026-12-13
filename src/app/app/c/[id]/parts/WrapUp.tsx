@@ -21,7 +21,7 @@ export function CallStrip({ s }: { s: ScreenState }) {
           {recs[0] ? (
             <>
               <audio controls preload="none" src={`/api/recordings/${recs[0].id}`} className="h-8 w-full max-w-sm" />
-              <span className="shrink-0 text-xs text-muted">{fmtDur(recs[0].duration_sec)}{recs.length > 1 ? ` · ${recs.length} calls` : ""}</span>
+              <span className="shrink-0 text-xs text-muted">{fmtDur(recs[0].duration_sec)}{recs[0].source === "voiced" ? " · re-voiced from transcript" : ""}{recs.length > 1 ? ` · ${recs.length} calls` : ""}</span>
             </>
           ) : (
             <span className="text-xs text-muted">{s.callStarted ? "None for this call (transcript added directly)" : "Saved here when the call ends"}</span>
@@ -31,7 +31,7 @@ export function CallStrip({ s }: { s: ScreenState }) {
           <span className="font-medium text-muted">Last activity</span>
           <span className="truncate">{events[0] ? `${events[0].detail} · ${fmtTime(events[0].created_at)}` : "None yet"}</span>
         </div>
-        <div className="text-xs"><span className="font-medium text-muted">AI cost</span> ₹{aiRupees}</div>
+        <div className="text-xs"><span className="font-medium text-muted">AI cost</span> {s.c.aiCost.length ? `₹${aiRupees}` : "—"}</div>
         <button onClick={() => setOpen((o) => !o)} className="text-xs text-gold hover:underline">{open ? "Hide" : "All activity"}</button>
       </div>
       {open && (
@@ -39,7 +39,7 @@ export function CallStrip({ s }: { s: ScreenState }) {
           <div className="space-y-2">
             {recs.map((r) => (
               <div key={r.id}>
-                <div className="mb-1 flex justify-between text-xs text-muted"><span>{fmtTime(r.created_at)}{r.source === "demo" ? " · demo call" : ""}</span><span>{fmtDur(r.duration_sec)}</span></div>
+                <div className="mb-1 flex justify-between text-xs text-muted"><span>{fmtTime(r.created_at)}{r.source === "demo" ? " · demo call" : r.source === "voiced" ? " · re-voiced from transcript" : ""}</span><span>{fmtDur(r.duration_sec)}</span></div>
                 <audio controls preload="none" src={`/api/recordings/${r.id}`} className="h-8 w-full" />
               </div>
             ))}

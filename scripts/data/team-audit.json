@@ -1,12 +1,12 @@
 {
  "Karan Malhotra": {
-  "checkedAt": "2026-12-13T12:14:26.473Z",
+  "checkedAt": "2026-12-13T13:47:35.817Z",
   "items": [
    {
     "field": "currentCompany",
     "written": "Ledgerly (Staff Engineer)",
     "verdict": "supported",
-    "note": "Said staff engineer at Ledgerly."
+    "note": "Candidate said staff engineer at Ledgerly."
    },
    {
     "field": "noticePeriod",
@@ -36,7 +36,7 @@
     "field": "whyThisOpportunity",
     "written": "payouts domain fit",
     "verdict": "supported",
-    "note": "Said payouts at SMB scale is his area."
+    "note": "Said payouts at SMB scale is exactly his area."
    },
    {
     "field": "ctcFixed",
@@ -89,7 +89,7 @@
   ]
  },
  "Nisha Rao": {
-  "checkedAt": "2026-12-13T12:14:33.820Z",
+  "checkedAt": "2026-12-13T13:47:41.199Z",
   "items": [
    {
     "field": "currentCompany",
@@ -107,7 +107,7 @@
     "field": "npNegotiable",
     "written": "No",
     "verdict": "supported",
-    "note": "Said no, it's fixed."
+    "note": "Said it's fixed."
    },
    {
     "field": "whySwitch",
@@ -155,19 +155,19 @@
     "field": "offers",
     "written": "One offer (bank), not keen",
     "verdict": "supported",
-    "note": "Said one bank offer, not keen."
+    "note": "Said one offer from a bank, not keen."
    },
    {
     "field": "seenCompanyPage",
     "written": "Yes",
     "verdict": "supported",
-    "note": "Said yes to website/LinkedIn."
+    "note": "Said yes to website or LinkedIn."
    },
    {
     "field": "currentLocation",
     "written": "Bangalore",
     "verdict": "supported",
-    "note": "Said based in Bangalore."
+    "note": "Said Bangalore."
    },
    {
     "field": "jobSearchStatus",
@@ -178,7 +178,7 @@
   ]
  },
  "Aditya Kulkarni": {
-  "checkedAt": "2026-12-13T12:14:40.688Z",
+  "checkedAt": "2026-12-13T13:47:46.312Z",
   "items": [
    {
     "field": "currentCompany",
@@ -196,7 +196,7 @@
     "field": "npNegotiable",
     "written": "Not sure",
     "verdict": "supported",
-    "note": "Said 'Maybe, not sure'."
+    "note": "Said 'Maybe, not sure.'"
    },
    {
     "field": "whySwitch",
@@ -232,7 +232,7 @@
     "field": "expectedCtc",
     "written": "50 LPA",
     "verdict": "supported",
-    "note": "Said 50 as expectation."
+    "note": "Said 50."
    },
    {
     "field": "offers",
@@ -244,24 +244,24 @@
     "field": "seenCompanyPage",
     "written": "No, asked to check",
     "verdict": "supported",
-    "note": "Said 'Not yet, I will'."
+    "note": "Said not yet, will check."
    },
    {
     "field": "currentLocation",
     "written": "Pune",
     "verdict": "supported",
-    "note": "Said based in Pune."
+    "note": "Said Pune, will move."
    },
    {
     "field": "jobSearchStatus",
     "written": "Actively looking",
     "verdict": "supported",
-    "note": "Said 'Actively'."
+    "note": "Said actively."
    }
   ]
  },
  "Deepak Verma": {
-  "checkedAt": "2026-12-13T12:14:47.668Z",
+  "checkedAt": "2026-12-13T13:47:51.728Z",
   "items": [
    {
     "field": "currentCompany",
@@ -338,7 +338,7 @@
   ]
  },
  "Sneha Pillai": {
-  "checkedAt": "2026-12-13T12:14:52.559Z",
+  "checkedAt": "2026-12-13T13:47:56.131Z",
   "items": [
    {
     "field": "currentCompany",
@@ -374,7 +374,7 @@
     "field": "offers",
     "written": "No",
     "verdict": "contradicted",
-    "note": "Candidate has one offer at 38, deciding this week."
+    "note": "Candidate said one offer at 38, deciding this week."
    },
    {
     "field": "currentLocation",
@@ -385,7 +385,7 @@
   ]
  },
  "Manish Gupta": {
-  "checkedAt": "2026-12-13T12:14:59.241Z",
+  "checkedAt": "2026-12-13T13:48:02.366Z",
   "items": [
    {
     "field": "currentCompany",
@@ -433,7 +433,7 @@
     "field": "expectedCtc",
     "written": "45 LPA",
     "verdict": "supported",
-    "note": "Candidate said 45."
+    "note": "Candidate said 45 as expectation."
    },
    {
     "field": "offers",
@@ -445,7 +445,7 @@
     "field": "seenCompanyPage",
     "written": "Yes",
     "verdict": "not_in_transcript",
-    "note": "Company page never discussed."
+    "note": "Company page was never discussed."
    },
    {
     "field": "currentLocation",

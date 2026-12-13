@@ -1,0 +1,179 @@
+{
+ "Rohan Kapoor": {
+  "fitScore": 58,
+  "fitRationale": "Payments background and idempotency work match, but led only 3 engineers for ~2 years and no resume to verify tech stack or years. Expectation of 46 LPA is within budget.",
+  "greenFlags": [
+   "Hands-on payouts retry/idempotency work at Paywise",
+   "Expectation 46 LPA within 45-60 budget",
+   "Actively looking, no offers, notice negotiable to 60 days",
+   "Agreed to hybrid and relocation to Bangalore"
+  ],
+  "redFlags": [
+   "No resume on file, stack and years unverified",
+   "Led squad of 3 only, below pod of 4-6",
+   "Asked about remote before agreeing to relocate, check with AM",
+   "Hike 31% above 30%, reason given: relocation and lead scope"
+  ],
+  "nextStep": "Request resume from candidate and confirm tech stack, total experience, and relocation firmness; flag remote question to AM.",
+  "suggestedStatus": "Resume follow up",
+  "stillMissing": [
+   "Resume",
+   "Total years of backend experience",
+   "Primary tech stack (Node/Go/Java, PostgreSQL, AWS)",
+   "Relocation timeline"
+  ]
+ },
+ "Karan Malhotra": {
+  "fitScore": 78,
+  "fitRationale": "Strong payments and leadership fit: led 5 engineers for ~3 years, owns an 8k TPS ledger. Expectation of 55 LPA is within budget; the 60-day notice period (negotiable to 30) is the main friction.",
+  "greenFlags": [
+   "Led 5 engineers for ~3 years",
+   "Owns payments ledger at 8k TPS",
+   "Expects 55 LPA, within 45-60 budget",
+   "Actively looking, OK with hybrid HSR"
+  ],
+  "redFlags": [
+   "60-day notice, only possibly 30 days",
+   "Tech stack (Node/Go/Java, Postgres, AWS) not confirmed",
+   "8k TPS is below the 10k+ peak",
+   "No offers in hand, so no competing pressure to assess"
+  ],
+  "nextStep": "Share profile with AM; confirm primary language, Postgres and AWS experience, and the notice period buyout option.",
+  "suggestedStatus": "Completed all info",
+  "stillMissing": [
+   "Tech stack (Node/TypeScript, Go or Java; PostgreSQL; AWS)",
+   "Kafka, Redis, Kubernetes experience"
+  ]
+ },
+ "Nisha Rao": {
+  "fitScore": 50,
+  "fitRationale": "Fintech lending background in Bangalore, but no formal leadership and ~2k TPS vs 10k+ needed. Expectation of 48-50 LPA is within budget.",
+  "greenFlags": [
+   "Fintech (lending) experience, Bangalore based",
+   "Okay with hybrid 3 days from HSR",
+   "Actively looking, motivated by lead role",
+   "Expected CTC 48-50 LPA within 45-60 budget"
+  ],
+  "redFlags": [
+   "No formal reports; only mentors 3 juniors",
+   "Peak scale ~2k TPS vs 10k+ required",
+   "Notice period 30 days, not negotiable",
+   "Has bank offer in hand, though not keen"
+  ],
+  "nextStep": "Share with AM, flagging leadership gap (2+ yrs lead required) and TPS scale; confirm tech stack and AWS/Postgres.",
+  "suggestedStatus": "Completed all info",
+  "stillMissing": [
+   "Tech stack (Node/Go/Java), PostgreSQL, AWS experience",
+   "Total years of experience",
+   "Kafka/Redis/Kubernetes exposure",
+   "Bank offer CTC and deadline"
+  ]
+ },
+ "Aditya Kulkarni": {
+  "fitScore": 68,
+  "fitRationale": "Payments background, 2 years leading 4 engineers, and payment gateway design ownership match the JD; expectation of 50 LPA is within budget. Tech stack, years of experience and AWS/Postgres depth are unverified, and a 90-day notice period is a concern.",
+  "greenFlags": [
+   "Fintech: owned payment gateway system design",
+   "Led 4 engineers for ~2 years, meets leadership bar",
+   "Expects 50 LPA, within 45-60 budget",
+   "Actively looking, willing to relocate, comms 8/10"
+  ],
+  "redFlags": [
+   "90-day notice, negotiability unclear",
+   "Currently in Pune, relocation needed; check with AM",
+   "No resume, stack and total experience unverified",
+   "Has not yet seen Kestrel Pay company page"
+  ],
+  "nextStep": "Request resume and tech stack details (language, Postgres, AWS, Kafka); confirm notice period negotiability and relocation timeline.",
+  "suggestedStatus": "Resume follow up",
+  "stillMissing": [
+   "Resume",
+   "Total years of backend experience",
+   "Primary tech stack (Node/TS, Go or Java), PostgreSQL, AWS",
+   "Notice period buyout/negotiability confirmation",
+   "Relocation timeline"
+  ]
+ },
+ "Deepak Verma": {
+  "fitScore": 30,
+  "fitRationale": "Fintech-adjacent employer and Bangalore base on resume, but tech lead experience, stack and system-design depth are unverified. Notice period of 90 days non-negotiable and 42 LPA expectation also add friction.",
+  "greenFlags": [
+   "Currently at Moneyline, likely fintech",
+   "7+ years since 2017 meets experience bar",
+   "Expectation 42 LPA within 45-60 budget",
+   "Resume on file"
+  ],
+  "redFlags": [
+   "Notice 90 days non-negotiable; recruiter notes say 30, negotiable",
+   "Location said Hyderabad; recruiter notes say Bangalore",
+   "Expected CTC 42 on call vs 36 in notes",
+   "Leadership, stack and hybrid willingness never asked"
+  ],
+  "nextStep": "Call back to confirm notice, location, hybrid willingness, team size led, stack and payments system design; correct IC entries.",
+  "suggestedStatus": null,
+  "stillMissing": [
+   "Hybrid 3 days/week from HSR okay?",
+   "Engineers directly led and duration",
+   "Owned high-throughput payments system design",
+   "Tech stack (Node/Go/Java, PostgreSQL, AWS)",
+   "Reason for switch (confirm on call)",
+   "Other offers / job search status (confirm on call)",
+   "Relocation plan if Hyderabad-based"
+  ]
+ },
+ "Sneha Pillai": {
+  "fitScore": 35,
+  "fitRationale": "Engineer II at Swiftpay since 2019 (~6 yrs) but resume lacks stack, lead or fintech detail. Expected 40 LPA is under the 45-60 budget, but leadership and design fit is unverified.",
+  "greenFlags": [
+   "Bangalore-based, no relocation needed",
+   "Expected 40 LPA below 45-60 budget",
+   "Swiftpay suggests payments background",
+   "~6 years tenure meets experience bar"
+  ],
+  "redFlags": [
+   "Offer of 38 LPA contradicts recruiter-logged 'No offers'",
+   "Hike 43% with no switch reason on call",
+   "60-day notice, offer decision this week",
+   "Team lead experience and tech stack unverified"
+  ],
+  "nextStep": "Call back to confirm offer details, why switch, team size led, tech stack, hybrid HSR, system design; correct offers entry.",
+  "suggestedStatus": null,
+  "stillMissing": [
+   "Variable pay",
+   "Reason for switching (on call)",
+   "Offer details (company, deadline)",
+   "Hybrid 3 days/week from HSR okay?",
+   "Engineers directly led and duration",
+   "Owned high-throughput payments system design",
+   "Tech stack (Node/Go/Java, PostgreSQL, AWS)",
+   "Notice period negotiability"
+  ]
+ },
+ "Manish Gupta": {
+  "fitScore": 40,
+  "fitRationale": "Location and comp fit, but resume shows no tenure detail, team lead experience, tech stack or payments scope. Core must-haves are unverified.",
+  "greenFlags": [
+   "Based in Bangalore",
+   "Expected 45 LPA within 45-60 budget",
+   "Notice period 30 days",
+   "Wants bigger scope, fits lead role"
+  ],
+  "redFlags": [
+   "Client extra questions not asked on call",
+   "Leadership experience and team size unknown",
+   "Tech stack and payments scale unverified",
+   "Says passively looking; recruiter note says actively"
+  ],
+  "nextStep": "Call back to ask the 3 client questions, plus tech stack, years of experience and team size led.",
+  "suggestedStatus": "Completed all info",
+  "stillMissing": [
+   "Hybrid 3 days/week from HSR okay?",
+   "Engineers directly led and duration",
+   "Owned system design for high-throughput payments system",
+   "Tech stack (Node/TS, Go, Java), PostgreSQL, AWS",
+   "Total years of backend experience",
+   "Fintech/payments experience",
+   "Resolve job search status: passive vs actively looking"
+  ]
+ }
+}

@@ -13,6 +13,8 @@ const AI_FILE = new URL("./data/real-ai.json", import.meta.url);
 const REAL_AI = existsSync(AI_FILE) ? JSON.parse(readFileSync(AI_FILE, "utf8")) : {};
 const AUDIT_FILE = new URL("./data/team-audit.json", import.meta.url);
 const TEAM_AUDIT = existsSync(AUDIT_FILE) ? JSON.parse(readFileSync(AUDIT_FILE, "utf8")) : {};
+const SUM_FILE = new URL("./data/team-summary.json", import.meta.url);
+const TEAM_SUMMARY = existsSync(SUM_FILE) ? JSON.parse(readFileSync(SUM_FILE, "utf8")) : {};
 /** The demo keeps two synthetic Kestrel Pay candidates: the playable demo call and the email-a-resume flow. */
 const KEEP = new Set(["arjun-rathore", "rohan-kapoor"]);
 
@@ -203,6 +205,28 @@ if (n === 0) {
     if (c.transcript && c.status !== "Call scheduled for later") ev.push(["wrapup", String(40 + (row.id % 50))]);
     await events(row.id, ev);
     if (path) await sql`insert into events (candidate_id, type, detail, created_at) values (${row.id}, 'resume', 'Resume received from campaign reply', now() - interval '1 day')`;
+  }
+  for (const [name, summary] of Object.entries(TEAM_SUMMARY)) await sql`update candidates set summary = ${JSON.stringify(summary)} where name = ${name}`;
+  // Every past call gets a playable recording (re-voiced from its transcript by scripts/make-call-audio.mjs),
+  // and its call_ended event is moved so the logged duration matches the audio.
+  const AUDIO_FILE = new URL("./data/call-audio.json", import.meta.url);
+  const AUDIO = existsSync(AUDIO_FILE) ? JSON.parse(readFileSync(AUDIO_FILE, "utf8")) : {};
+  for (const [name, sec] of Object.entries(AUDIO)) {
+    const [c] = await sql`select id from candidates where name = ${name}`;
+    const slug = name.toLowerCase().replace(/[^a-z]+/g, "-");
+    const file = new URL(`./audio/${slug}.m4a`, import.meta.url);
+    if (!c || !existsSync(file)) continue;
+    const [start] = await sql`select created_at from events where candidate_id = ${c.id} and type = 'call_started' order by created_at desc limit 1`;
+    if (!start) continue;
+    const ended = new Date(new Date(start.created_at).getTime() + sec * 1000).toISOString();
+    const dur = `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, "0")}s`;
+    await sql`update events set created_at = ${ended}, detail = ${"Call ended · " + dur}
+      where id = (select id from events where candidate_id = ${c.id} and type = 'call_ended' order by created_at desc limit 1)`;
+    const pathname = `recordings/seed-${slug}.m4a`;
+    await put(pathname, readFileSync(file), { access: "private", contentType: "audio/mp4", allowOverwrite: true, addRandomSuffix: false });
+    await sql`insert into recordings (candidate_id, path, content_type, duration_sec, source, created_at)
+      values (${c.id}, ${pathname}, 'audio/mp4', ${sec}, 'voiced', ${ended})`;
+    await sql`insert into events (candidate_id, type, detail, created_at) values (${c.id}, 'recording', 'Call recording saved', ${ended})`;
   }
   console.log(`Seeded ${1 + Object.keys(REAL_JOBS).length} jobs, ${KEEP.size + TEAM.length + REAL_CANDIDATES.length} candidates across 4 callers.`);
 } else {
