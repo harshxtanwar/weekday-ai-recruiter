@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import demo from "@/domain/demo-timeline.json";
 import type { Answer, Answers, Audit, IcKey, Prep, Status, Summary } from "@/domain/ic";
+import type { StepCost } from "@/server/repositories/AiUsageRepository";
 import type { CandidateWithJob, EventRow, Recording } from "@/server/repositories/models";
 
-export type Screen = CandidateWithJob & { events: EventRow[]; recordings: Recording[] };
+export type Screen = CandidateWithJob & { events: EventRow[]; recordings: Recording[]; aiCost: StepCost[] };
 type Busy = null | "prep" | "extract" | "summary" | "email" | "audit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

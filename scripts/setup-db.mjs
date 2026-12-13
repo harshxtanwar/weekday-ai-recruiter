@@ -10,6 +10,7 @@ const sql = neon(process.env.DATABASE_URL);
 const reset = process.argv.includes("--reset");
 
 if (reset) {
+  await sql`drop table if exists ai_calls`;
   await sql`drop table if exists events`;
   await sql`drop table if exists recordings`;
   await sql`drop table if exists candidates`;
@@ -70,6 +71,21 @@ await sql`create table if not exists events (
   created_at timestamptz not null default now()
 )`;
 await sql`create index if not exists events_candidate_time on events (candidate_id, created_at)`;
+
+await sql`create table if not exists ai_calls (
+  id serial primary key,
+  candidate_id int references candidates(id) on delete cascade,
+  step text not null,
+  model text not null,
+  input_tokens int not null,
+  output_tokens int not null,
+  cache_read_tokens int not null default 0,
+  cache_write_tokens int not null default 0,
+  cost_usd numeric(10,5) not null,
+  duration_ms int not null,
+  created_at timestamptz not null default now()
+)`;
+await sql`create index if not exists ai_calls_candidate on ai_calls (candidate_id)`;
 
 /** Seeded answers without a transcript get a minimal one, so evidence quotes are real. */
 const ASK = { currentCompany: "Which company are you with?", noticePeriod: "Notice period?", npNegotiable: "Negotiable?", npNegotiableTo: "To how much?",

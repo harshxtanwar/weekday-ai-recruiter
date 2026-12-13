@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AiCostTable } from "@/components/AiCost";
 import { StatusChip } from "@/components/StatusChip";
 import { evidenceCoverage, icCompleteness } from "@/domain/ic";
 import { metrics, repo } from "@/server/container";
@@ -28,6 +29,7 @@ async function Team() {
   await connection();
   const rows = await repo.candidates.list();
   const team = await metrics.team(rows);
+  const [aiSteps, aiPer] = await Promise.all([repo.usage.byStep(), repo.usage.perCandidate()]);
   const toReview = rows.filter((r) => r.transcript && (r.status === "Completed all info" || r.status === "Resume follow up"));
 
   return (
@@ -62,6 +64,14 @@ async function Team() {
           </tbody>
         </table>
       </div>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight">AI cost</h2>
+        <p className="text-sm text-muted">
+          Measured from every Claude API call. {aiPer.candidates} candidates · avg ${aiPer.avg_usd.toFixed(2)} (₹{Math.round(aiPer.avg_usd * 85)}) per candidate.
+        </p>
+        <div className="card mt-3 p-4"><AiCostTable rows={aiSteps} /></div>
+      </section>
 
       <section>
         <h2 className="text-lg font-semibold tracking-tight">Completed calls to verify</h2>

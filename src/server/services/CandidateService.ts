@@ -1,4 +1,5 @@
 import { STATUSES, sopStatus, type Answers, type Status } from "@/domain/ic";
+import type { AiUsageRepository } from "../repositories/AiUsageRepository";
 import type { CandidateRepository } from "../repositories/CandidateRepository";
 import type { EventLog } from "../repositories/EventLog";
 import type { JobRepository } from "../repositories/JobRepository";
@@ -18,6 +19,7 @@ export class CandidateService {
     private recordings: RecordingRepository,
     private files: FileStore,
     private ai: ScreeningAI,
+    private usage: AiUsageRepository,
   ) {}
 
   async load(id: number): Promise<CandidateWithJob> {
@@ -28,8 +30,8 @@ export class CandidateService {
 
   async detail(id: number) {
     const c = await this.load(id);
-    const [events, recordings] = await Promise.all([this.events.forCandidate(id), this.recordings.forCandidate(id)]);
-    return { ...c, events, recordings };
+    const [events, recordings, aiCost] = await Promise.all([this.events.forCandidate(id), this.recordings.forCandidate(id), this.usage.byStep(id)]);
+    return { ...c, events, recordings, aiCost };
   }
 
   async create(input: {
@@ -55,7 +57,7 @@ export class CandidateService {
 
   async prep(id: number) {
     const c = await this.load(id);
-    const prep = await this.ai.prep(c.job, { text: c.resume_text, path: c.resume_path });
+    const prep = await this.ai.prep(id, c.job, { text: c.resume_text, path: c.resume_path });
     await this.candidates.setPrep(id, prep);
     await this.events.log(id, "prep", "Call prepped");
     return prep;
@@ -63,7 +65,7 @@ export class CandidateService {
 
   async extract(id: number, transcript: string, answers?: Answers) {
     const c = await this.load(id);
-    const next = await this.ai.extract(c.job, c.prep, transcript, answers ?? c.answers ?? {});
+    const next = await this.ai.extract(id, c.job, c.prep, transcript, answers ?? c.answers ?? {});
     await this.candidates.setTranscript(id, transcript);
     await this.candidates.setAnswers(id, next);
     return next;
@@ -71,7 +73,7 @@ export class CandidateService {
 
   async summarize(id: number) {
     const c = await this.load(id);
-    const ai = await this.ai.summarize(c.job, { text: c.resume_text, path: c.resume_path }, c.prep, c.answers ?? {}, c.transcript ?? "", c.resume_shared, c.prior_ic);
+    const ai = await this.ai.summarize(id, c.job, { text: c.resume_text, path: c.resume_path }, c.prep, c.answers ?? {}, c.transcript ?? "", c.resume_shared, c.prior_ic);
     // The model judges fit; the status follows the SOP in code. Incomplete IC → no status change suggested.
     const s = { ...ai, suggestedStatus: sopStatus(c.answers ?? {}, c.resume_shared, ai.suggestedStatus === "Not interested") };
     await this.candidates.setSummary(id, s);
@@ -82,7 +84,7 @@ export class CandidateService {
   async audit(id: number) {
     const c = await this.load(id);
     if (!c.transcript) throw new Error("No transcript to audit");
-    const a = await this.ai.audit(c.answers ?? {}, c.transcript);
+    const a = await this.ai.audit(id, c.answers ?? {}, c.transcript);
     await this.candidates.setAudit(id, a);
     const bad = a.items.filter((i) => i.verdict === "contradicted").length;
     await this.events.log(id, "audit", `QA check: ${bad} contradiction${bad === 1 ? "" : "s"}`);

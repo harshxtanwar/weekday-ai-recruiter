@@ -3,6 +3,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { mergeExtracted } from "@/domain/evidence";
 import { IC_QUESTIONS, STATUSES, hikePercent, type Answers, type Audit, type IcKey, type Prep, type Summary } from "@/domain/ic";
+import { costUsd, type AiStep } from "@/domain/pricing";
+import type { AiUsageRepository } from "../repositories/AiUsageRepository";
 import type { Job } from "../repositories/models";
 import { FileStore } from "../storage/FileStore";
 
@@ -81,13 +83,15 @@ const AuditSchema = z.object({
 /** Every Claude call in the app goes through this class. */
 export class ScreeningAI {
   private client: Anthropic | null = null;
-  constructor(private files: FileStore) {}
+  constructor(private files: FileStore, private usage: AiUsageRepository) {}
 
   private api() {
     return (this.client ??= new Anthropic());
   }
 
-  private async call<T extends z.ZodType>(schema: T, content: Anthropic.Beta.BetaContentBlockParam[], effort: Effort): Promise<z.infer<T>> {
+  /** Every Claude request goes through here, and every one is metered: tokens, cost, latency, per candidate. */
+  private async call<T extends z.ZodType>(candidateId: number, step: AiStep, schema: T, content: Anthropic.Beta.BetaContentBlockParam[], effort: Effort): Promise<z.infer<T>> {
+    const started = Date.now();
     const res = await this.api().beta.messages.parse({
       model: MODEL,
       max_tokens: 16000,
@@ -97,6 +101,13 @@ export class ScreeningAI {
       output_config: { effort, format: betaZodOutputFormat(schema) },
       messages: [{ role: "user", content }],
     });
+    const u = {
+      input: res.usage.input_tokens,
+      output: res.usage.output_tokens, // includes thinking tokens
+      cacheRead: res.usage.cache_read_input_tokens ?? 0,
+      cacheWrite: res.usage.cache_creation_input_tokens ?? 0,
+    };
+    await this.usage.log(candidateId, step, res.model, u, costUsd(res.model, u), Date.now() - started).catch(() => {});
     if (res.stop_reason === "refusal") throw new Error("The model declined this request.");
     if (res.stop_reason === "max_tokens") throw new Error("The model ran out of output tokens.");
     if (!res.parsed_output) throw new Error("Could not parse the model output.");
@@ -115,9 +126,9 @@ export class ScreeningAI {
   }
 
   /** Before the call: brief, probes and a talk track that covers every IC question. */
-  async prep(job: Job, resume: Resume): Promise<Prep> {
+  async prep(candidateId: number, job: Job, resume: Resume): Promise<Prep> {
     const keys = IC_QUESTIONS.map((q) => `${q.key}: ${q.label}`).join("\n");
-    return this.call(PrepSchema, [
+    return this.call(candidateId, "prep", PrepSchema, [
       await this.resumeBlock(resume),
       {
         type: "text",
@@ -129,9 +140,9 @@ The talk track must cover every IC key except commsRating and locationNote.`,
   }
 
   /** During the call: transcript → IC answers, each with a quote. Guardrails applied in mergeExtracted. */
-  async extract(job: Job, prep: Prep | null, transcript: string, current: Answers): Promise<Answers> {
+  async extract(candidateId: number, job: Job, prep: Prep | null, transcript: string, current: Answers): Promise<Answers> {
     const extras = [...job.extra_questions, ...(prep?.gaps.map((g) => g.question) ?? []), ...(prep?.roleQuestions.map((r) => r.question) ?? [])];
-    const out = await this.call(ExtractSchema, [{
+    const out = await this.call(candidateId, "extract", ExtractSchema, [{
       type: "text",
       text: `${this.jobBlock(job)}
 <ic_fields>\n${IC_QUESTIONS.filter((q) => !q.recruiterOnly).map((q) => `${q.key}: ${q.label}`).join("\n")}\n</ic_fields>
@@ -149,9 +160,9 @@ Live phone screen, speech-to-text, may be messy or Hinglish. Fill every field th
   }
 
   /** After the call: fit against the JD and the SOP status. */
-  async summarize(job: Job, resume: Resume, prep: Prep | null, answers: Answers, transcript: string, resumeOnFile: boolean | null, priorIc: string | null): Promise<Summary> {
+  async summarize(candidateId: number, job: Job, resume: Resume, prep: Prep | null, answers: Answers, transcript: string, resumeOnFile: boolean | null, priorIc: string | null): Promise<Summary> {
     const hike = hikePercent(answers);
-    return this.call(SummarySchema, [
+    return this.call(candidateId, "summary", SummarySchema, [
       await this.resumeBlock(resume),
       {
         type: "text",
@@ -170,9 +181,9 @@ location refusals (say "check with AM", never auto-reject), answers contradictin
   }
 
   /** QA for admins: does each written answer match what the candidate actually said? */
-  async audit(answers: Answers, transcript: string): Promise<Audit> {
+  async audit(candidateId: number, answers: Answers, transcript: string): Promise<Audit> {
     const written = Object.fromEntries(IC_QUESTIONS.filter((q) => !q.recruiterOnly).map((q) => [q.key, answers[q.key]?.value ?? null]));
-    const out = await this.call(AuditSchema, [{
+    const out = await this.call(candidateId, "audit", AuditSchema, [{
       type: "text",
       text: `<written_ic>${JSON.stringify(written)}</written_ic>\n<transcript>\n${transcript}\n</transcript>
 

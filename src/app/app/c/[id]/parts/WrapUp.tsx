@@ -1,5 +1,6 @@
 "use client";
 
+import { AiCostTable } from "@/components/AiCost";
 import { FitBadge, StatusChip } from "@/components/StatusChip";
 import { IC_QUESTIONS, requiredKeys } from "@/domain/ic";
 import type { ScreenState } from "../useScreen";
@@ -83,6 +84,9 @@ export function History({ s }: { s: ScreenState }) {
           ))}
         </ul>
       )}
+      <div className="mt-5 rounded-lg bg-neutral-50 p-3">
+        <AiCostTable rows={s.c.aiCost} title="AI cost for this candidate (measured)" />
+      </div>
       <ol className="mt-5 space-y-2 border-l border-line pl-4 text-sm">
         {s.c.events.filter((e) => e.type !== "wrapup").map((e) => (
           <li key={e.id} className="relative">
