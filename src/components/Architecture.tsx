@@ -1,6 +1,6 @@
 import { SvgTile, type IconName, type Tone } from "./icons";
 
-// System design for the full AI recruiter backend. Gold = built in v1, dashed = next.
+// System design for the full AI recruiter backend. Filled = built in the prototype, dashed = next.
 type Box = { x: number; y: number; w: number; h: number; title: string; sub?: string; built?: boolean; icon?: IconName; tone?: Tone };
 
 const TRIGGERS: Box[] = [
@@ -93,7 +93,7 @@ export default function Architecture() {
 
       {/* legend */}
       <rect x={20} y={470} width={14} height={14} rx={3} fill="#eef2ff" stroke="#4f46e5" />
-      <text x={40} y={481} fontSize={12} fill="#6b7280">built in v1 (this demo)</text>
+      <text x={40} y={481} fontSize={12} fill="#6b7280">built in the prototype</text>
       <rect x={200} y={470} width={14} height={14} rx={3} fill="#fff" stroke="#d1d5db" strokeDasharray="4 3" />
       <text x={220} y={481} fontSize={12} fill="#6b7280">next 2 weeks</text>
     </svg>

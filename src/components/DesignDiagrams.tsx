@@ -13,7 +13,38 @@ function Arrows() {
   );
 }
 
-/* ----------------------------------------------------------------- 2. HLD --- */
+
+/** Numbered marker placed on a diagram element; matches a FactBox with the same number. */
+function Badge({ n, x, y }: { n: number; x: number; y: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={10} fill={GOLD} />
+      <text x={x} y={y + 4} fontSize={11} fontWeight={700} fill="#fff" textAnchor="middle">{n}</text>
+    </g>
+  );
+}
+
+/** Key fact printed inside the diagram, next to its number. */
+function FactBox({ n, x, y, w, lines, title }: { n: number; x: number; y: number; w: number; lines: string[]; title?: string }) {
+  const h = 20 + (title ? 18 : 0) + lines.length * 16;
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={10} fill={GOLD_SOFT} />
+      <Badge n={n} x={x + 18} y={y + 20} />
+      {title && <text x={x + 36} y={y + 24} fontSize={12.5} fontWeight={700} fill={INK}>{title}</text>}
+      {lines.map((l, i) => (
+        <text key={i} x={x + 36} y={y + (title ? 42 : 24) + i * 16} fontSize={11.5} fill="#312e81">{l}</text>
+      ))}
+    </g>
+  );
+}
+
+function FactRow({ y, x0, width, facts }: { y: number; x0: number; width: number; facts: string[][] }) {
+  const gap = 8, w = (width - gap * (facts.length - 1)) / facts.length;
+  return <>{facts.map((f, i) => <FactBox key={i} n={i + 1} x={x0 + i * (w + gap)} y={y} w={w} lines={f} />)}</>;
+}
+
+/* ----------------------------------------------------------------- HLD --- */
 
 type Node = { x: number; y: number; w: number; h: number; icon: IconName; tone: Tone; title: string; lines: string[]; dark?: boolean };
 
@@ -49,7 +80,7 @@ export function HLD() {
   const blob: Node = { x: 700, y: 162, w: 204, h: 112, icon: "file", tone: "data", title: "Blob (private)", lines: ["Resume PDFs", "Call recordings"] };
   const claude: Node = { x: 700, y: 294, w: 204, h: 112, icon: "ai", tone: "ai", title: "Claude API", lines: ["claude-opus-5-5", "Structured JSON outputs"], dark: true };
   return (
-    <svg viewBox="0 0 920 430" className="h-auto w-full" role="img" aria-label="High-level design">
+    <svg viewBox="0 0 920 520" className="h-auto w-full" role="img" aria-label="High-level design">
       <Arrows />
       <rect x={272} y={18} width={376} height={394} rx={16} fill="#f9fafb" stroke="#d1d5db" strokeDasharray="6 4" />
       <text x={292} y={46} fontSize={13} fontWeight={700} fill={INK}>Vercel · one Next.js app</text>
@@ -61,6 +92,20 @@ export function HLD() {
       <Edge d="M630 110 C666 110 666 86 698 86" label="SQL" lx={664} ly={96} />
       <Edge d="M630 340 C666 340 666 210 698 210" label="files" lx={664} ly={262} />
       <Edge d="M630 370 H698" label="prompts" lx={664} ly={364} />
+      <Badge n={1} x={222} y={44} />
+      <Badge n={2} x={626} y={172} />
+      <Badge n={3} x={626} y={292} />
+      <Badge n={4} x={900} y={298} />
+      <Badge n={5} x={900} y={166} />
+      <Badge n={6} x={644} y={22} />
+      <FactRow y={436} x0={16} width={888} facts={[
+        ["Speech-to-text and", "recording: in browser"],
+        ["Routes parse, then", "call one service"],
+        ["Hike %, status: plain", "code, unit tested"],
+        ["Each Claude call logs", "tokens, cost, time"],
+        ["Files private; rows", "store only the path"],
+        ["One app is enough", "for ~500 calls a day"],
+      ]} />
     </svg>
   );
 }
@@ -68,28 +113,41 @@ export function HLD() {
 /* ------------------------------------------------- 3. live call sequence --- */
 
 const LANES = ["Recruiter (browser)", "API route", "Claude", "Postgres / Blob"];
+const PHASES: { from: number; to: number; title: string; lines: string[] }[] = [
+  { from: 0, to: 2, title: "Call starts", lines: ["Browser transcribes", "and records"] },
+  { from: 3, to: 8, title: "Every 20 s", lines: ["Claude returns answers", "with quotes; code checks", "each quote; caller edits win"] },
+  { from: 9, to: 10, title: "Call ends", lines: ["Audio saved to Blob"] },
+  { from: 11, to: 13, title: "Wrap-up", lines: ["Fit, flags; status set", "by the SOP rule in code"] },
+];
 const MSGS: { from: number; to: number; t: string }[] = [
   { from: 0, to: 0, t: "Start call: mic → Web Speech transcript + MediaRecorder" },
   { from: 0, to: 1, t: "POST /call {started}" },
   { from: 1, to: 3, t: "insert event call_started" },
   { from: 0, to: 1, t: "every 20s: POST /extract {transcript}" },
-  { from: 1, to: 2, t: "JD + IC fields + transcript → JSON (value + quote)" },
+  { from: 1, to: 2, t: "transcript + IC fields → JSON" },
   { from: 2, to: 1, t: "answers with verbatim quotes" },
-  { from: 1, to: 1, t: "code: quote in transcript? else ‘unverified’ · human edits win" },
+  { from: 1, to: 1, t: "code: quote in transcript? caller edits win" },
   { from: 1, to: 3, t: "save transcript + answers" },
   { from: 1, to: 0, t: "IC sheet updates · ‘Say next’ · missing list" },
   { from: 0, to: 1, t: "End call: POST /recordings (audio) + /call {ended}" },
   { from: 1, to: 3, t: "audio → Blob, row → recordings, event" },
   { from: 0, to: 1, t: "Wrap up: POST /summary" },
-  { from: 1, to: 2, t: "resume + JD + answers + prior IC → fit, flags, status" },
+  { from: 1, to: 2, t: "resume, JD, answers → fit, flags" },
   { from: 1, to: 3, t: "save summary · status change → event" },
 ];
 
 export function LiveCallSequence() {
-  const X = [110, 400, 690, 960], top = 50, step = 34, bottom = top + 30 + MSGS.length * step;
+  const X = [100, 350, 590, 800], top = 50, step = 36, bottom = top + 30 + MSGS.length * step;
+  const rowY = (i: number) => top + 20 + i * step;
   return (
-    <svg viewBox={`0 0 1100 ${bottom + 20}`} className="h-auto w-full" role="img" aria-label="Live call sequence diagram">
+    <svg viewBox={`0 0 1120 ${bottom + 20}`} className="h-auto w-full" role="img" aria-label="Live call sequence diagram">
       <Arrows />
+      {PHASES.map((p, i) => (
+        <g key={p.title}>
+          <rect x={8} y={rowY(p.from) - 20} width={892} height={(p.to - p.from + 1) * step + 6} rx={8} fill={i % 2 ? "#ffffff" : "#f9fafb"} />
+          <FactBox n={i + 1} x={908} y={rowY(p.from) - 20} w={206} title={p.title} lines={p.lines} />
+        </g>
+      ))}
       {LANES.map((l, i) => (
         <g key={l}>
           <rect x={X[i] - 85} y={10} width={170} height={30} rx={8} fill={i === 2 ? INK : GOLD_SOFT} stroke={i === 2 ? INK : GOLD} />
@@ -98,13 +156,13 @@ export function LiveCallSequence() {
         </g>
       ))}
       {MSGS.map((m, i) => {
-        const y = top + 20 + i * step;
+        const y = rowY(i);
         if (m.from === m.to) {
           const x = X[m.from];
           return (
             <g key={i}>
               <rect x={x - 6} y={y - 12} width={12} height={20} fill={GOLD} rx={3} />
-              <text x={x + 14} y={y + 3} fontSize={12} fill={INK}>{m.t}</text>
+              <text x={x + 14} y={y + 4} fontSize={13} fill={INK}>{m.t}</text>
             </g>
           );
         }
@@ -112,7 +170,7 @@ export function LiveCallSequence() {
         return (
           <g key={i}>
             <line x1={x1} y1={y} x2={x2 + (x2 > x1 ? -4 : 4)} y2={y} stroke={LINE} strokeWidth={1.3} markerEnd="url(#ah)" />
-            <text x={(x1 + x2) / 2} y={y - 5} fontSize={11.5} fill={INK} textAnchor="middle">{m.t}</text>
+            <text x={(x1 + x2) / 2} y={y - 6} fontSize={12.5} fill={INK} textAnchor="middle">{m.t}</text>
           </g>
         );
       })}
@@ -158,7 +216,7 @@ export function ClassDiagram() {
   ];
   const domain: Cls = { x: 966, y: 120, w: 184, name: "domain/ (pure)", kind: "no I/O", methods: ["ic.ts: template,", " hikePercent, SOP rules", "evidence.ts: quote check", "talk-track.ts: progress", "→ unit tested"] };
   return (
-    <svg viewBox="0 0 1160 420" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, domain">
+    <svg viewBox="0 0 1160 500" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, domain">
       <Arrows />
       {layer(42, "HTTP")}
       {layer(142, "SERVICES")}
@@ -181,7 +239,19 @@ export function ClassDiagram() {
       ))}
       <line x1={545} y1={300 + 40} x2={545} y2={370} stroke={LINE} markerEnd="url(#ah)" />
       <line x1={890} y1={330} x2={730} y2={370} stroke={LINE} markerEnd="url(#ah)" />
-      <text x={1150} y={412} fontSize={10} fill={MUTED} textAnchor="end">container.ts wires every class once (dependency injection)</text>
+      <text x={1150} y={424} fontSize={11} fill={MUTED} textAnchor="end">container.ts wires every class once (dependency injection)</text>
+      <Badge n={1} x={946} y={24} />
+      <Badge n={2} x={666} y={124} />
+      <Badge n={3} x={1146} y={124} />
+      <Badge n={4} x={336} y={274} />
+      <Badge n={5} x={800} y={420} />
+      <FactRow y={440} x0={14} width={1136} facts={[
+        ["One route calls", "one service method"],
+        ["Only class that calls", "Claude; checks the schema"],
+        ["Rules in pure code,", "covered by unit tests"],
+        ["Only place that", "writes candidate SQL"],
+        ["Swap the DB or the AI", "by changing one line"],
+      ]} />
     </svg>
   );
 }
@@ -211,7 +281,7 @@ function TableBox({ t, w = 250 }: { t: Table; w?: number }) {
 }
 
 export function ERDiagram() {
-  const jobs: Table = { x: 20, y: 40, name: "jobs", cols: [["PK id", "serial"], ["company, role", "text"], ["location", "text"], ["jd", "text"], ["extra_questions", "jsonb"]] };
+  const jobs: Table = { x: 20, y: 36, name: "jobs", cols: [["PK id", "serial"], ["company, role", "text"], ["location", "text"], ["jd", "text"], ["extra_questions", "jsonb"]] };
   const cand: Table = { x: 360, y: 20, name: "candidates", cols: [["PK id", "serial"], ["FK job_id", "→ jobs"], ["caller", "text"], ["name, email, phone", "text"], ["status", "1 of 9 SOP"], ["resume_path", "→ Blob"], ["prep", "jsonb · AI brief"], ["transcript", "text"], ["answers", "jsonb · value+quote"], ["summary", "jsonb · fit, flags"], ["audit", "jsonb · QA"], ["prior_ic", "text"]] };
   const rec: Table = { x: 720, y: 20, name: "recordings", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["path", "→ Blob"], ["duration_sec", "int"], ["source", "mic | demo"]] };
   const ev: Table = { x: 720, y: 190, name: "events", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["type", "call, status, resume…"], ["detail", "text"], ["created_at", "timestamptz"]] };
@@ -225,6 +295,7 @@ export function ERDiagram() {
   );
   return (
     <svg viewBox="0 0 990 500" className="h-auto w-full" role="img" aria-label="Database entity relationship diagram">
+      <text x={20} y={16} fontSize={11} fill={MUTED}>1 job → many candidates → many recordings, events, AI calls</text>
       <TableBox t={jobs} />
       <TableBox t={cand} w={280} />
       <TableBox t={rec} />
@@ -239,9 +310,16 @@ export function ERDiagram() {
       {crow(720, 250)}
       <path d="M640,170 C690,170 680,410 720,410" stroke={INK} strokeWidth={1.2} fill="none" />
       {crow(720, 410)}
-      <text x={20} y={250} fontSize={11.5} fill={MUTED}>Indexes: candidates(caller, status),</text>
-      <text x={20} y={268} fontSize={11.5} fill={MUTED}>candidates(lower(email)), events(candidate_id, created_at)</text>
-      <text x={20} y={300} fontSize={11.5} fill={MUTED}>Files (PDFs, audio) live in private Blob; rows store only the path.</text>
+      <Badge n={1} x={266} y={44} />
+      <Badge n={2} x={636} y={226} />
+      <Badge n={3} x={966} y={194} />
+      <Badge n={4} x={966} y={354} />
+      <Badge n={5} x={966} y={24} />
+      <FactBox n={1} x={20} y={200} w={300} lines={["One row per client role", "JD + the client's extra questions"]} />
+      <FactBox n={2} x={20} y={260} w={300} lines={["Each answer stores its value", "and the quote it came from"]} />
+      <FactBox n={3} x={20} y={320} w={300} lines={["Every action is logged; feeds the", "timeline and the daily metrics"]} />
+      <FactBox n={4} x={20} y={380} w={300} lines={["Tokens and cost of each Claude call", "→ AI cost per candidate, per caller"]} />
+      <FactBox n={5} x={20} y={440} w={300} lines={["Audio and PDFs live in Blob;", "rows hold only the path"]} />
     </svg>
   );
 }
