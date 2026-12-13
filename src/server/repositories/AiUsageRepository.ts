@@ -20,6 +20,13 @@ export class AiUsageRepository {
     return rows as StepCost[];
   }
 
+  /** AI spend per caller (operator), via the candidate each call was for. */
+  async byCaller(): Promise<Map<string, { calls: number; cost_usd: number }>> {
+    const rows = (await sql()`select c.caller, count(*)::int as calls, sum(a.cost_usd)::float as cost_usd
+      from ai_calls a join candidates c on c.id = a.candidate_id group by c.caller`) as { caller: string; calls: number; cost_usd: number }[];
+    return new Map(rows.map((r) => [r.caller, { calls: r.calls, cost_usd: r.cost_usd }]));
+  }
+
   /** Average AI cost per candidate who has had at least one AI call. */
   async perCandidate(): Promise<{ candidates: number; avg_usd: number; total_usd: number }> {
     const [r] = (await sql()`select count(distinct candidate_id)::int as candidates,

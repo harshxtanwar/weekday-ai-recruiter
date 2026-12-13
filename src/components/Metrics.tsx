@@ -31,16 +31,16 @@ export function CallerCards({ m }: { m: CallerDay }) {
 /** End-of-day review: where the caller lost quality, in one glance. */
 export function DayReview({ m }: { m: CallerDay }) {
   const tips: string[] = [];
-  if (m.mostMissed.length) tips.push(`Most missed: ${m.mostMissed.map((x) => `${x.label} (${x.count})`).join(", ")}. Follow the script order.`);
-  if (m.evidence != null && m.evidence < 80) tips.push(`Only ${m.evidence}% of your answers are backed by the call. Ask, don't assume.`);
+  if (m.mostMissed.length) tips.push(`Most missed: ${m.mostMissed.map((x) => `${x.label} (${x.count})`).join(", ")}.`);
+  if (m.evidence != null && m.evidence < 80) tips.push(`Only ${m.evidence}% of written answers match what the candidate said on the call.`);
   if (m.conversion < CONVERSION_TARGET && m.assigned - m.attempted > 0) tips.push(`${m.assigned - m.attempted} candidates not dialled yet.`);
-  if (!tips.length) tips.push("Clean day: every converted call has a complete, evidence-backed IC.");
+  if (!tips.length) tips.push("Every converted call has all questions answered, each matching the call.");
   return (
     <div className="card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Your day so far</h2>
         <span className="text-xs text-muted">
-          IC complete {m.avgCompleteness ?? "—"}% · backed by call {m.evidence ?? "—"}%
+          Questions answered {m.avgCompleteness ?? "—"}% · answers matching the call {m.evidence ?? "—"}%
         </span>
       </div>
       <ul className="mt-2 space-y-1 text-sm text-neutral-700">{tips.map((t) => <li key={t}>• {t}</li>)}</ul>

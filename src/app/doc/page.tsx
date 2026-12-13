@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Architecture from "@/components/Architecture";
-import { ClassDiagram, ERDiagram, HLD, LiveCallSequence, StoryFlow } from "@/components/DesignDiagrams";
+import { ClassDiagram, ERDiagram, HLD, LiveCallSequence } from "@/components/DesignDiagrams";
+import { FlowLanes } from "@/components/Flow";
 
 export const metadata = { title: "Screenpilot · PRD & design" };
 
@@ -28,7 +29,7 @@ function Sec({ id, n, title, kicker, children }: { id: string; n: number; title:
   );
 }
 
-const Diagram = ({ children, min = 860 }: { children: React.ReactNode; min?: number }) => (
+const Diagram = ({ children, min = 700 }: { children: React.ReactNode; min?: number }) => (
   <div className="card overflow-x-auto p-4"><div style={{ minWidth: min }}>{children}</div></div>
 );
 
@@ -78,20 +79,39 @@ export default function Doc() {
           <Link href="/app" className="btn-primary">Open the app</Link>
         </div>
 
-        <Sec id="problem" n={1} title="Problem" kicker="Observed in 8 screens I did in Part 1">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
-            {[["4 tools", "open for every call"], ["2×", "same data typed twice"], ["5 of 8", "crossed a 30% hike"], ["0", "checks on what callers write"]].map(([n, t]) => (
-              <div key={t} className="bg-white p-5"><div className="text-2xl font-semibold">{n}</div><div className="text-sm text-muted">{t}</div></div>
+        <Sec id="problem" n={1} title="Problem" kicker="Observed in 8 live screens, work trial Part 1">
+          <p className="text-[15px] text-neutral-700">
+            Weekday&apos;s RPS callers phone 40-50 candidates a day who replied “interested”, and collect 15 answers per candidate (the IC)
+            for the client. The call takes a few minutes. The work around it is manual, slow and unchecked.
+          </p>
+          <div className="mt-5">
+            <Table
+              head={["Per candidate", "Today (observed)", "With Screenpilot"]}
+              rows={[
+                ["Before the call", "Open 4 tools (Airtable, platform, dashboard, WATI), copy the IC template, look for a resume", "One screen: call script, resume and JD ready"],
+                ["During the call", "Type answers while talking; work out hike % by hand; questions get skipped", "Answers fill from the transcript; next question shown; hike % computed"],
+                ["After the call", "Retype CTC and notice period into structured fields; download and re-upload the resume; set status; no autosave", "Write-up generated in the team template; status set by SOP rule; resume attached by an agent"],
+                ["Data quality", "No one checks written answers against the call", "Each answer carries its quote; admin sees mismatches per caller"],
+              ]}
+            />
+          </div>
+          <div className="mt-5 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+            {[
+              ["₹30-40", "caller cost per call today (₹3-4 LPA, ~900 calls a month)"],
+              ["₹24", "AI cost per candidate, measured on a 2-min call (₹55 projected for 5 min; target under ₹10)"],
+              ["< 60 s", "target from hang-up to status set; to be measured in a 2-caller pilot"],
+            ].map(([n, t]) => (
+              <div key={n} className="bg-white p-5"><div className="text-2xl font-semibold">{n}</div><div className="mt-1 text-sm text-muted">{t}</div></div>
             ))}
           </div>
           <p className="mt-4 text-sm text-neutral-700">
-            <b>User:</b> the RPS caller (low-cost ops hire, 40-50 calls a day). <b>Second user:</b> the admin who needs to trust that data.
+            <b>Users:</b> the caller (does the screen) and the admin (needs to trust the data).
           </p>
         </Sec>
 
         <Sec id="flow" n={2} title="Where it fits">
           <p className="mb-4 text-sm text-muted">Candidates reach the caller already sourced and interested. The IC call is the first human screen.</p>
-          <Diagram><StoryFlow /></Diagram>
+          <FlowLanes />
         </Sec>
 
         <Sec id="scope" n={3} title="What v1 does">
@@ -117,8 +137,8 @@ export default function Doc() {
             rows={[
               ["Conversion", "Complete or resume-FU ÷ assigned candidates", "≥ 80% / day (team target)"],
               ["Wrap-up time", "Hang-up → status set", "< 60 s"],
-              ["IC complete", "Required fields filled on converted calls", "≥ 95%"],
-              ["Backed by call", "Written answers with a matching transcript quote", "≥ 90%"],
+              ["Questions answered", "Required IC questions filled on converted calls", "≥ 95%"],
+              ["Matches the call", "Written answers whose quote is found in the transcript", "≥ 90%"],
               ["QA contradictions", "Answers that differ from what was said", "0"],
             ]}
           />
@@ -134,7 +154,7 @@ export default function Doc() {
         </Sec>
 
         <Sec id="lld" n={6} title="Low-level design" kicker="how the code is organised">
-          <Diagram min={1100}><ClassDiagram /></Diagram>
+          <Diagram min={900}><ClassDiagram /></Diagram>
           <ul className="mt-4 space-y-1 text-sm text-neutral-700">
             <li>• <b>Routes are thin.</b> They parse input and call one service method.</li>
             <li>• <b>Services hold the use cases.</b> Repositories own SQL. Only <code>ScreeningAI</code> talks to Claude.</li>

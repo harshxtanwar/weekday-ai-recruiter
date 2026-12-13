@@ -1,25 +1,27 @@
+import { SvgTile, type IconName, type Tone } from "./icons";
+
 // System design for the full AI recruiter backend. Gold = built in v1, dashed = next.
-type Box = { x: number; y: number; w: number; h: number; title: string; sub?: string; built?: boolean };
+type Box = { x: number; y: number; w: number; h: number; title: string; sub?: string; built?: boolean; icon?: IconName; tone?: Tone };
 
 const TRIGGERS: Box[] = [
-  { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", sub: "email (built) / WhatsApp", built: true },
-  { x: 20, y: 146, w: 220, h: 58, title: "Assigned to a caller", sub: "status → To be called", built: true },
-  { x: 20, y: 222, w: 220, h: 58, title: "Click-to-call", sub: "Exotel / browser mic", built: true },
-  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", sub: "FU cadence · EOD resume sweep" },
+  { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", icon: "mail", tone: "ext", sub: "email (built) / WhatsApp", built: true },
+  { x: 20, y: 146, w: 220, h: 58, title: "Assigned to a caller", icon: "queue", tone: "client", sub: "status → To be called", built: true },
+  { x: 20, y: 222, w: 220, h: 58, title: "Click-to-call", icon: "phone", tone: "client", sub: "Exotel / browser mic", built: true },
+  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", icon: "clock", tone: "next", sub: "FU cadence · EOD resume sweep" },
 ];
 const AGENTS: Box[] = [
-  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", sub: "find newest attachment, PDF, attach", built: true },
-  { x: 420, y: 112, w: 250, h: 58, title: "Prep agent", sub: "JD × resume → gap + role questions", built: true },
-  { x: 420, y: 184, w: 250, h: 58, title: "Live extraction agent", sub: "transcript → IC fields + quotes", built: true },
-  { x: 420, y: 256, w: 250, h: 58, title: "Summary & SOP rules", sub: "fit, flags, hike %, status, diffs", built: true },
-  { x: 420, y: 328, w: 250, h: 58, title: "Follow-up agent", sub: "WATI templates, reschedules" },
+  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", icon: "file", tone: "app", sub: "find newest attachment, PDF, attach", built: true },
+  { x: 420, y: 112, w: 250, h: 58, title: "Prep agent", icon: "list", tone: "app", sub: "JD × resume → gap + role questions", built: true },
+  { x: 420, y: 184, w: 250, h: 58, title: "Live extraction agent", icon: "ai", tone: "app", sub: "transcript → IC fields + quotes", built: true },
+  { x: 420, y: 256, w: 250, h: 58, title: "Summary & SOP rules", icon: "check", tone: "app", sub: "fit, flags, hike %, status, diffs", built: true },
+  { x: 420, y: 328, w: 250, h: 58, title: "Follow-up agent", icon: "send", tone: "app", sub: "WATI templates, reschedules" },
 ];
 const OUTPUTS: Box[] = [
-  { x: 860, y: 40, w: 220, h: 58, title: "Candidate dashboard", sub: "write-up + structured fields" },
-  { x: 860, y: 112, w: 220, h: 58, title: "Airtable", sub: "status · caller notes" },
-  { x: 860, y: 184, w: 220, h: 58, title: "Recruiter UI", sub: "queue · co-pilot · copy", built: true },
-  { x: 860, y: 256, w: 220, h: 58, title: "Account manager queue", sub: "fit-ranked summaries" },
-  { x: 860, y: 328, w: 220, h: 58, title: "WhatsApp (WATI)", sub: "nudges, resume requests" },
+  { x: 860, y: 40, w: 220, h: 58, title: "Candidate dashboard", icon: "database", tone: "data", sub: "write-up + structured fields" },
+  { x: 860, y: 112, w: 220, h: 58, title: "Airtable", icon: "database", tone: "data", sub: "status · caller notes" },
+  { x: 860, y: 184, w: 220, h: 58, title: "Recruiter UI", icon: "browser", tone: "client", sub: "queue · co-pilot · copy", built: true },
+  { x: 860, y: 256, w: 220, h: 58, title: "Account manager queue", icon: "user", tone: "client", sub: "fit-ranked summaries" },
+  { x: 860, y: 328, w: 220, h: 58, title: "WhatsApp (WATI)", icon: "chat", tone: "ext", sub: "nudges, resume requests" },
 ];
 
 function Node({ b }: { b: Box }) {
@@ -36,8 +38,9 @@ function Node({ b }: { b: Box }) {
         strokeWidth={b.built ? 1.6 : 1.2}
         strokeDasharray={b.built ? undefined : "5 4"}
       />
-      <text x={b.x + 14} y={b.y + 24} fontSize={14} fontWeight={600} fill="#0a0a0a">{b.title}</text>
-      {b.sub && <text x={b.x + 14} y={b.y + 43} fontSize={12} fill="#6b7280">{b.sub}</text>}
+      {b.icon && <SvgTile x={b.x + 10} y={b.y + 12} name={b.icon} tone={b.built ? b.tone ?? "app" : "next"} size={34} />}
+      <text x={b.x + (b.icon ? 54 : 14)} y={b.y + 26} fontSize={14} fontWeight={600} fill="#0a0a0a">{b.title}</text>
+      {b.sub && <text x={b.x + (b.icon ? 54 : 14)} y={b.y + 44} fontSize={11.5} fill="#6b7280">{b.sub}</text>}
     </g>
   );
 }

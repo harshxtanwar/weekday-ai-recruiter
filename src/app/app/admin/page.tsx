@@ -7,7 +7,7 @@ import { evidenceCoverage, icCompleteness } from "@/domain/ic";
 import { metrics, repo } from "@/server/container";
 import { CONVERSION_TARGET, DAILY_DIAL_TARGET } from "@/server/services/MetricsService";
 import AdminOn from "./AdminOn";
-import QaButton from "./QaButton";
+import SweepButton from "./SweepButton";
 
 export default function AdminPage() {
   return (
@@ -29,8 +29,10 @@ async function Team() {
   await connection();
   const rows = await repo.candidates.list();
   const team = await metrics.team(rows);
-  const [aiSteps, aiPer] = await Promise.all([repo.usage.byStep(), repo.usage.perCandidate()]);
-  const toReview = rows.filter((r) => r.transcript && (r.status === "Completed all info" || r.status === "Resume follow up"));
+  const [aiSteps, aiPer, aiByCaller] = await Promise.all([repo.usage.byStep(), repo.usage.perCandidate(), repo.usage.byCaller()]);
+  const toReview = rows
+    .filter((r) => r.transcript && (r.status === "Completed all info" || r.status === "Resume follow up"))
+    .sort((a, b) => (evidenceCoverage(a.answers) ?? 100) - (evidenceCoverage(b.answers) ?? 100));
 
   return (
     <div className="mt-6 space-y-8">
@@ -42,9 +44,10 @@ async function Team() {
               <th className="px-4 py-2 font-medium">Attempted</th>
               <th className="px-4 py-2 font-medium">Dials / {DAILY_DIAL_TARGET}</th>
               <th className="px-4 py-2 font-medium">Converted (≥{CONVERSION_TARGET}%)</th>
-              <th className="px-4 py-2 font-medium">IC complete</th>
-              <th className="px-4 py-2 font-medium">Backed by call</th>
+              <th className="px-4 py-2 font-medium">Questions answered</th>
+              <th className="px-4 py-2 font-medium">Matches the call</th>
               <th className="px-4 py-2 font-medium">QA contradictions</th>
+              <th className="px-4 py-2 font-medium">AI cost</th>
               <th className="px-4 py-2 font-medium">Most missed</th>
             </tr>
           </thead>
@@ -58,12 +61,26 @@ async function Team() {
                 <td className={`px-4 py-3 ${bad((m.avgCompleteness ?? 100) < 90)}`}>{m.avgCompleteness != null ? `${m.avgCompleteness}%` : "—"}</td>
                 <td className={`px-4 py-3 ${bad((m.evidence ?? 100) < 80)}`}>{m.evidence != null ? `${m.evidence}%` : "—"}</td>
                 <td className={`px-4 py-3 ${bad(m.contradictions > 0)}`}>{m.contradictions}</td>
+                <td className="px-4 py-3">{aiByCaller.get(m.caller) ? `$${aiByCaller.get(m.caller)!.cost_usd.toFixed(2)}` : "—"}</td>
                 <td className="px-4 py-3 text-xs text-muted">{m.mostMissed.map((x) => x.label).join(", ") || "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <dl className="-mt-5 grid gap-1 text-xs text-muted sm:grid-cols-2">
+        <div><dt className="inline font-medium text-ink">Questions answered:</dt> <dd className="inline">share of the required IC questions filled on converted calls.</dd></div>
+        <div><dt className="inline font-medium text-ink">Matches the call:</dt> <dd className="inline">share of written answers whose quote is found in the call transcript. Typed-in answers don&apos;t count.</dd></div>
+      </dl>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight">Resume agent</h2>
+        <p className="mb-3 text-sm text-muted">
+          Watches campaign replies for resume PDFs and links. Attaches only a newer PDF than the one on file; links are logged for the caller.
+          Runs on every reply (webhook). The sweep catches missed replies; production runs it every 3 hours on a scheduler.
+        </p>
+        <SweepButton />
+      </section>
 
       <section>
         <h2 className="text-lg font-semibold tracking-tight">AI cost</h2>
@@ -74,8 +91,8 @@ async function Team() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold tracking-tight">Completed calls to verify</h2>
-        <p className="text-sm text-muted">“Check” compares each written answer with what the candidate actually said on the call.</p>
+        <h2 className="text-lg font-semibold tracking-tight">Completed calls to review</h2>
+        <p className="text-sm text-muted">Sorted by lowest match. Open a call to read the transcript, play the recording, and run the QA check there if needed.</p>
         <div className="card mt-3 overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-line text-left text-xs text-muted">
@@ -83,9 +100,10 @@ async function Team() {
                 <th className="px-4 py-2 font-medium">Candidate</th>
                 <th className="px-4 py-2 font-medium">Caller</th>
                 <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">IC</th>
-                <th className="px-4 py-2 font-medium">Backed</th>
+                <th className="px-4 py-2 font-medium">Answered</th>
+                <th className="px-4 py-2 font-medium">Matches call</th>
                 <th className="px-4 py-2 font-medium">QA</th>
+                <th className="px-4 py-2" />
               </tr>
             </thead>
             <tbody>
@@ -96,7 +114,14 @@ async function Team() {
                   <td className="px-4 py-3"><StatusChip status={c.status} /></td>
                   <td className="px-4 py-3">{icCompleteness(c.answers)}%</td>
                   <td className="px-4 py-3">{evidenceCoverage(c.answers) != null ? `${evidenceCoverage(c.answers)}%` : "—"}</td>
-                  <td className="px-4 py-3"><QaButton id={c.id} audit={c.audit} /></td>
+                  <td className="px-4 py-3 text-xs">
+                    {c.audit ? (
+                      c.audit.items.some((i) => i.verdict === "contradicted")
+                        ? <span className="font-medium text-rose-600">{c.audit.items.filter((i) => i.verdict === "contradicted").length} contradicted</span>
+                        : <span className="text-emerald-700">All match</span>
+                    ) : <span className="text-muted">Not checked</span>}
+                  </td>
+                  <td className="px-4 py-3 text-right"><Link href={`/app/c/${c.id}`} className="btn-ghost py-1 text-xs">Review</Link></td>
                 </tr>
               ))}
             </tbody>

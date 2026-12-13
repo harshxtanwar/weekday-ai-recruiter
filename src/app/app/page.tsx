@@ -12,7 +12,7 @@ export default function QueuePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="label">Caller · {CURRENT_CALLER}</p>
-          <h1 className="text-3xl font-semibold tracking-tight">My call queue</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Call queue</h1>
           <p className="mt-1 text-sm text-muted">Candidates who replied “interested”. Each call collects the 15-question IC (info call) for the client.</p>
         </div>
         <Link href="/app/new" className="btn-primary">+ Add candidate</Link>

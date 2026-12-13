@@ -45,7 +45,7 @@ export default function Home() {
       {/* stats */}
       <section className="border-y border-line bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <p className="text-center text-sm text-muted">Observed in 8 screens I did in Part 1</p>
+          <p className="text-center text-sm text-muted">Observed in 8 live screens during the work trial (Part 1)</p>
           <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
             {STATS.map(([n, t]) => (
               <div key={t} className="bg-white p-6">

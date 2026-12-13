@@ -34,11 +34,11 @@ const PrepSchema = z.object({
   }),
   gaps: z
     .array(z.object({
-      issue: z.string().describe("Under 10 words"),
+      issue: z.string().describe("Under 12 words, with dates, e.g. 'Not working since Jan 2026 (11 months)'"),
       whyItMatters: z.string().describe("Under 15 words"),
       question: z.string().describe("Open, non-leading, under 25 words"),
     }))
-    .describe("1-2 broad things worth probing vs the JD"),
+    .describe("1-3 items, most important first. Career timeline issues first, then fit vs the JD."),
   roleQuestions: z
     .array(z.object({ question: z.string().describe("Under 18 words"), why: z.string().describe("Under 10 words") }))
     .describe("2-3 broad role questions from the JD's must-haves a non-technical caller can ask"),
@@ -133,7 +133,13 @@ export class ScreeningAI {
       {
         type: "text",
         text: `${this.jobBlock(job)}\n<ic_keys>\n${keys}\n</ic_keys>\n
+Today is ${new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" })}.
 Prepare a caller for a 5-minute phone screen. Keep everything short and scannable.
+Check the career timeline against today's date and list, with dates and durations:
+- currently not working (last role ended, e.g. "Not working since Mar 2026, 9 months");
+- gaps of 3+ months between roles;
+- short stints under 1 year;
+- total experience vs the JD's requirement.
 The talk track must cover every IC key except commsRating and locationNote.`,
       },
     ], "medium");
