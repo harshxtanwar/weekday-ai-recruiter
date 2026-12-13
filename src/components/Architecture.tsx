@@ -7,7 +7,7 @@ const TRIGGERS: Box[] = [
   { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", icon: "mail", tone: "ext", sub: "email (built) / WhatsApp", built: true },
   { x: 20, y: 146, w: 220, h: 58, title: "Assigned to a caller", icon: "queue", tone: "client", sub: "status → To be called", built: true },
   { x: 20, y: 222, w: 220, h: 58, title: "Click-to-call", icon: "phone", tone: "client", sub: "Exotel / browser mic", built: true },
-  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", icon: "clock", tone: "next", sub: "resume sweep · follow-ups" },
+  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", icon: "clock", tone: "next", sub: "Vercel Schedules (cron)" },
 ];
 const AGENTS: Box[] = [
   { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", icon: "file", tone: "app", sub: "newest resume in replies → attach", built: true },
@@ -69,8 +69,8 @@ export default function Architecture() {
       {/* event bus */}
       <rect x={busX} y={busY} width={busW} height={busH} rx={14} fill="#0a0a0a" />
       <text x={busX + busW / 2} y={busY + busH / 2 - 8} fontSize={14} fontWeight={600} fill="#fff" textAnchor="middle">Queue</text>
-      <text x={busX + busW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#d1d5db" textAnchor="middle">idempotent</text>
-      <text x={busX + busW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#d1d5db" textAnchor="middle">events</text>
+      <text x={busX + busW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#d1d5db" textAnchor="middle">Vercel Queues</text>
+      <text x={busX + busW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#d1d5db" textAnchor="middle">no lost events</text>
 
       {/* sync layer */}
       <rect x={syncX} y={busY} width={syncW} height={busH} rx={14} fill="#ffffff" stroke="#0a0a0a" strokeWidth={1.4} />

@@ -46,7 +46,7 @@ function FactRow({ y, x0, width, facts }: { y: number; x0: number; width: number
 
 /* ----------------------------------------------------------------- HLD --- */
 
-type Node = { x: number; y: number; w: number; h: number; icon: IconName; tone: Tone; title: string; lines: string[]; dark?: boolean };
+type Node = { x: number; y: number; w: number; h: number; icon: IconName; tone: Tone; title: string; lines: string[]; tech?: string[]; dark?: boolean };
 
 function IconBox({ n }: { n: Node }) {
   return (
@@ -55,7 +55,10 @@ function IconBox({ n }: { n: Node }) {
       <SvgTile x={n.x + 12} y={n.y + 12} name={n.icon} tone={n.tone} size={30} />
       <text x={n.x + 52} y={n.y + 32} fontSize={15} fontWeight={600} fill={n.dark ? "#fff" : INK}>{n.title}</text>
       {n.lines.map((l, i) => (
-        <text key={i} x={n.x + 14} y={n.y + 62 + i * 18} fontSize={12.5} fill={n.dark ? "#d1d5db" : MUTED}>{l}</text>
+        <text key={i} x={n.x + 14} y={n.y + 62 + i * 18} fontSize={12.5} fill={n.dark ? "#d1d5db" : "#374151"}>{l}</text>
+      ))}
+      {n.tech?.map((l, i) => (
+        <text key={`t${i}`} x={n.x + 14} y={n.y + 66 + n.lines.length * 18 + i * 16} fontSize={11} fontFamily="monospace" fill={n.dark ? "#a5b4fc" : GOLD}>{l}</text>
       ))}
     </g>
   );
@@ -71,35 +74,36 @@ function Edge({ d, label, lx, ly }: { d: string; label?: string; lx?: number; ly
 }
 
 export function HLD() {
-  const browser: Node = { x: 16, y: 40, w: 220, h: 130, icon: "browser", tone: "client", title: "Caller's browser", lines: ["Queue, call screen, admin", "Turns speech into text", "Records the call audio"] };
-  const email: Node = { x: 16, y: 250, w: 220, h: 104, icon: "mail", tone: "ext", title: "Email inbox", lines: ["Candidate replies", "with a resume"] };
-  const pages: Node = { x: 300, y: 66, w: 330, h: 86, icon: "browser", tone: "app", title: "Screens", lines: ["Queue · call screen · admin · this doc"] };
-  const api: Node = { x: 300, y: 178, w: 330, h: 86, icon: "server", tone: "app", title: "API", lines: ["Receives every click and email"] };
-  const svc: Node = { x: 300, y: 290, w: 330, h: 104, icon: "layers", tone: "app", title: "AI agents + rules", lines: ["Call script · IC fill · summary", "Resume agent · status rules"] };
-  const pg: Node = { x: 700, y: 30, w: 204, h: 112, icon: "database", tone: "data", title: "Database", lines: ["Postgres: jobs, candidates,", "answers, calls, AI costs"] };
-  const blob: Node = { x: 700, y: 162, w: 204, h: 112, icon: "file", tone: "data", title: "File storage", lines: ["Vercel Blob: resume PDFs", "and call audio, private"] };
-  const claude: Node = { x: 700, y: 294, w: 204, h: 112, icon: "ai", tone: "ai", title: "Claude (AI)", lines: ["Writes the script, fills", "answers, writes summary"], dark: true };
+  const browser: Node = { x: 16, y: 30, w: 230, h: 150, icon: "browser", tone: "client", title: "Caller's browser", lines: ["Queue, call screen, admin", "Speech → text, records audio"], tech: ["React (Next.js)", "Web Speech API", "MediaRecorder"] };
+  const email: Node = { x: 16, y: 250, w: 230, h: 130, icon: "mail", tone: "ext", title: "Email inbox", lines: ["Candidate replies", "with a resume"], tech: ["inbound webhook → JSON", "POST /api/inbound/email"] };
+  const pages: Node = { x: 300, y: 58, w: 340, h: 116, icon: "browser", tone: "app", title: "Screens", lines: ["Queue, call screen, admin view"], tech: ["/app · /app/c/[id] · /app/admin", "server-rendered pages"] };
+  const api: Node = { x: 300, y: 186, w: 340, h: 124, icon: "server", tone: "app", title: "API", lines: ["Receives every click and email"], tech: ["/api/candidates/:id/prep · extract", "summary · audit · call · recordings", "/api/agents/resume-sweep"] };
+  const svc: Node = { x: 300, y: 324, w: 340, h: 108, icon: "layers", tone: "app", title: "AI agents + rules", lines: ["Script, IC fill, summary, resumes"], tech: ["CandidateService · ScreeningAI", "ResumeAgent · domain/ rules"] };
+  const pg: Node = { x: 704, y: 30, w: 210, h: 120, icon: "database", tone: "data", title: "Database", lines: ["Jobs, candidates, answers,", "calls, AI costs"], tech: ["Neon Postgres · 5 tables"] };
+  const blob: Node = { x: 704, y: 166, w: 210, h: 120, icon: "file", tone: "data", title: "File storage", lines: ["Resume PDFs, call audio;", "private, served via the API"], tech: ["Vercel Blob"] };
+  const claude: Node = { x: 704, y: 320, w: 210, h: 112, icon: "ai", tone: "ai", title: "Claude (AI)", lines: ["Writes script, fills", "answers, writes summary"], tech: ["claude-sonnet-5-5 · JSON"], dark: true };
   return (
-    <svg viewBox="0 0 920 520" className="h-auto w-full" role="img" aria-label="High-level design">
+    <svg viewBox="0 0 930 548" className="h-auto w-full" role="img" aria-label="High-level design">
       <Arrows />
-      <rect x={282} y={18} width={366} height={394} rx={16} fill="#f9fafb" stroke="#d1d5db" strokeDasharray="6 4" />
-      <text x={300} y={46} fontSize={13} fontWeight={700} fill={INK}>Screenpilot app · on Vercel</text>
+      <rect x={284} y={14} width={372} height={430} rx={16} fill="#f9fafb" stroke="#d1d5db" strokeDasharray="6 4" />
+      <text x={300} y={42} fontSize={13} fontWeight={700} fill={INK}>Screenpilot app</text>
+      <text x={640} y={42} fontSize={11} fontFamily="monospace" fill={MUTED} textAnchor="end">Next.js on Vercel</text>
       {[browser, email, pages, api, svc, pg, blob, claude].map((n) => <IconBox key={n.title} n={n} />)}
-      <Edge d="M236 100 H298" label="opens" lx={267} ly={93} />
-      <Edge d="M236 150 C268 150 268 220 298 220" label="clicks, audio" lx={262} ly={188} />
-      <Edge d="M236 300 C268 300 268 240 298 240" label="new email" lx={262} ly={292} />
-      <Edge d="M465 264 V288" />
-      <Edge d="M630 110 C666 110 666 86 698 86" label="read" lx={664} ly={96} />
-      <Edge d="M630 320 C666 320 666 120 698 120" label="save" lx={664} ly={214} />
-      <Edge d="M630 340 C666 340 666 218 698 218" label="files" lx={664} ly={262} />
-      <Edge d="M630 370 H698" label="ask" lx={664} ly={364} />
-      <Badge n={1} x={232} y={44} />
-      <Badge n={2} x={626} y={182} />
-      <Badge n={3} x={626} y={294} />
-      <Badge n={4} x={900} y={298} />
-      <Badge n={5} x={900} y={166} />
-      <Badge n={6} x={644} y={22} />
-      <FactRow y={436} x0={16} width={888} facts={[
+      <Edge d="M246 100 H298" label="opens" lx={272} ly={93} />
+      <Edge d="M246 160 C272 160 272 236 298 236" label="clicks, audio" lx={262} ly={200} />
+      <Edge d="M246 310 C272 310 272 262 298 262" label="new email" lx={262} ly={300} />
+      <Edge d="M470 310 V322" />
+      <Edge d="M640 110 C672 110 672 86 702 86" label="read" lx={672} ly={96} />
+      <Edge d="M640 350 C672 350 672 120 702 120" label="save" lx={672} ly={214} />
+      <Edge d="M640 370 C672 370 672 226 702 226" label="files" lx={672} ly={280} />
+      <Edge d="M640 400 H702" label="ask" lx={672} ly={394} />
+      <Badge n={1} x={242} y={34} />
+      <Badge n={2} x={636} y={190} />
+      <Badge n={3} x={636} y={328} />
+      <Badge n={4} x={910} y={324} />
+      <Badge n={5} x={910} y={170} />
+      <Badge n={6} x={652} y={18} />
+      <FactRow y={462} x0={16} width={898} facts={[
         ["Speech-to-text runs", "in the browser: free"],
         ["Screens show data;", "the API does actions"],
         ["Agents use Claude;", "rules are plain code"],
@@ -115,20 +119,20 @@ export function HLD() {
 
 const LANES = ["Caller's browser", "Screenpilot API", "Claude", "Database / files"];
 const MSGS: { from: number; to: number; t: string }[] = [
-  { from: 0, to: 1, t: "open the candidate" },
+  { from: 0, to: 1, t: "open candidate · POST /prep" },
   { from: 1, to: 2, t: "JD + resume → call script" },
-  { from: 1, to: 3, t: "save script" },
+  { from: 1, to: 3, t: "save script · candidates.prep" },
   { from: 0, to: 0, t: "speech → text, audio recorded · no AI" },
   { from: 0, to: 0, t: "caller ticks each script step" },
-  { from: 0, to: 1, t: "end call: transcript + audio" },
-  { from: 1, to: 3, t: "audio → file storage" },
-  { from: 1, to: 2, t: "whole transcript → answers + quotes" },
+  { from: 0, to: 1, t: "end call · POST /recordings, /extract" },
+  { from: 1, to: 3, t: "audio → Blob · recordings row" },
+  { from: 1, to: 2, t: "whole transcript → answers + quotes (JSON)" },
   { from: 1, to: 1, t: "code: is each quote in the call?" },
   { from: 1, to: 0, t: "IC sheet filled · caller checks, edits" },
-  { from: 0, to: 1, t: "wrap up" },
+  { from: 0, to: 1, t: "wrap up · POST /summary" },
   { from: 1, to: 2, t: "resume, JD, answers → fit, flags" },
   { from: 1, to: 1, t: "status set by the SOP rule" },
-  { from: 1, to: 3, t: "save summary, log event" },
+  { from: 1, to: 3, t: "save summary · events row" },
 ];
 const PHASES: { from: number; to: number; title: string; lines: string[] }[] = [
   { from: 0, to: 2, title: "Before the call", lines: ["1 Claude call · ₹2"] },
@@ -181,16 +185,19 @@ export function LiveCallSequence() {
 
 /* ------------------------------------------------- class diagram (LLD) --- */
 
-type Cls = { x: number; y: number; w: number; name: string; lines: string[]; dark?: boolean; h?: number };
+type Cls = { x: number; y: number; w: number; name: string; lines: string[]; code?: string[]; dark?: boolean; h?: number };
 
 function ClassBox({ c }: { c: Cls }) {
-  const h = c.h ?? 40 + c.lines.length * 17;
+  const h = c.h ?? 44 + c.lines.length * 17 + (c.code?.length ?? 0) * 15;
   return (
     <g>
       <rect x={c.x} y={c.y} width={c.w} height={h} rx={10} fill={c.dark ? INK : "#fff"} stroke={c.dark ? INK : "#d1d5db"} strokeWidth={1.2} />
       <text x={c.x + 12} y={c.y + 22} fontSize={13.5} fontWeight={600} fontFamily="monospace" fill={c.dark ? "#fff" : INK}>{c.name}</text>
       {c.lines.map((m, i) => (
-        <text key={m} x={c.x + 12} y={c.y + 42 + i * 17} fontSize={12} fill={c.dark ? "#d1d5db" : MUTED}>{m}</text>
+        <text key={m} x={c.x + 12} y={c.y + 42 + i * 17} fontSize={12} fill={c.dark ? "#d1d5db" : "#374151"}>{m}</text>
+      ))}
+      {c.code?.map((m, i) => (
+        <text key={m} x={c.x + 12} y={c.y + 46 + c.lines.length * 17 + i * 15} fontSize={10.5} fontFamily="monospace" fill={c.dark ? "#a5b4fc" : GOLD}>{m}</text>
       ))}
     </g>
   );
@@ -199,19 +206,19 @@ function ClassBox({ c }: { c: Cls }) {
 export function ClassDiagram() {
   const col = (i: number) => 150 + i * 204;
   const layer = (y: number, label: string) => <text x={14} y={y} fontSize={11} fontWeight={600} fill={MUTED} letterSpacing={1}>{label}</text>;
-  const routes: Cls = { x: 150, y: 20, w: 1000, name: "API routes", lines: ["Receive a click or an email → call one service → send back the result"] };
+  const routes: Cls = { x: 150, y: 20, w: 1000, name: "API routes", lines: ["Receive a click or an email → call one service → send back the result"], code: ["app/api/candidates/[id]/{prep, extract, summary, audit, call, recordings}/route.ts · app/api/inbound/email · server/http.ts"] };
   const svc: Cls[] = [
-    { x: col(0), y: 110, w: 184, name: "CandidateService", lines: ["Runs each step of a", "screen: add, script,", "fill, wrap-up"] },
-    { x: col(1), y: 110, w: 184, name: "ResumeAgent", lines: ["Finds the newest", "resume in replies", "and attaches it"] },
-    { x: col(2), y: 110, w: 184, name: "MetricsService", lines: ["Counts screens,", "conversion and", "quality per caller"] },
-    { x: col(3), y: 110, w: 184, name: "Rules (domain/)", lines: ["Write-up format,", "hike %, status,", "quote check"] },
-    { x: col(4), y: 110, w: 184, name: "ScreeningAI", lines: ["The only class that", "calls Claude; logs", "every call's cost"], dark: true },
+    { x: col(0), y: 118, w: 184, name: "CandidateService", lines: ["Runs each step of a", "screen"], code: ["create() prep()", "extract() summarize()", "setStatus()"] },
+    { x: col(1), y: 118, w: 184, name: "ResumeAgent", lines: ["Finds the newest", "resume, attaches it"], code: ["parse(email)", "handle(email)", "sweep()"] },
+    { x: col(2), y: 118, w: 184, name: "MetricsService", lines: ["Screens, conversion,", "quality per caller"], code: ["forCaller(name)", "team()"] },
+    { x: col(3), y: 118, w: 184, name: "Rules (domain/)", lines: ["Plain code, no AI,", "unit tested"], code: ["renderWriteUp()", "hikePercent()", "sopStatus() · quote check"] },
+    { x: col(4), y: 118, w: 184, name: "ScreeningAI", lines: ["Only class calling", "Claude; logs cost"], code: ["prep() extract()", "summarize() audit()"], dark: true },
   ];
   const data: Cls[] = [
-    { x: col(0), y: 232, w: 184, name: "CandidateRepo", lines: ["Reads and saves", "candidates"] },
-    { x: col(1), y: 232, w: 184, name: "JobRepository", lines: ["Reads and saves", "jobs"] },
-    { x: col(2), y: 232, w: 184, name: "EventLog", lines: ["Logs every action", "and recording"] },
-    { x: col(3), y: 232, w: 184, name: "FileStore", lines: ["Saves PDFs and", "audio to Blob"] },
+    { x: col(0), y: 262, w: 184, name: "CandidateRepo", lines: ["Reads, saves candidates"], code: ["list() get() setAnswers()"] },
+    { x: col(1), y: 262, w: 184, name: "JobRepository", lines: ["Reads, saves jobs"], code: ["list() get() create()"] },
+    { x: col(2), y: 262, w: 184, name: "EventLog", lines: ["Logs every action"], code: ["log() forCandidate()"] },
+    { x: col(3), y: 262, w: 184, name: "FileStore", lines: ["PDFs and audio"], code: ["save() read() respond()"] },
   ];
   const store = [
     { x: col(0), w: 592, t: "Database (Postgres)" },
@@ -219,36 +226,34 @@ export function ClassDiagram() {
     { x: col(4), w: 184, t: "Claude (AI)" },
   ];
   return (
-    <svg viewBox="0 0 1160 500" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, storage">
+    <svg viewBox="0 0 1160 516" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, storage">
       <Arrows />
       {layer(52, "ROUTES")}
-      {layer(150, "SERVICES")}
-      {layer(266, "DATA")}
-      {layer(370, "STORAGE")}
-      <ClassBox c={{ ...routes, h: 58 }} />
+      {layer(170, "SERVICES")}
+      {layer(296, "DATA")}
+      {layer(390, "STORAGE")}
+      <ClassBox c={{ ...routes, h: 72 }} />
       {svc.map((c) => <ClassBox key={c.name} c={c} />)}
       {data.map((c) => <ClassBox key={c.name} c={c} />)}
       {store.map((s) => (
         <g key={s.t}>
-          <rect x={s.x} y={346} width={s.w} height={40} rx={8} fill={s.t.startsWith("Claude") ? INK : "#f9fafb"} stroke={s.t.startsWith("Claude") ? INK : "#e5e7eb"} />
-          <text x={s.x + s.w / 2} y={371} fontSize={13} fontWeight={600} fill={s.t.startsWith("Claude") ? "#fff" : INK} textAnchor="middle">{s.t}</text>
+          <rect x={s.x} y={366} width={s.w} height={40} rx={8} fill={s.t.startsWith("Claude") ? INK : "#f9fafb"} stroke={s.t.startsWith("Claude") ? INK : "#e5e7eb"} />
+          <text x={s.x + s.w / 2} y={391} fontSize={13} fontWeight={600} fill={s.t.startsWith("Claude") ? "#fff" : INK} textAnchor="middle">{s.t}</text>
         </g>
       ))}
-      <line x1={650} y1={78} x2={650} y2={108} stroke={LINE} markerEnd="url(#ah)" />
-      <line x1={242} y1={201} x2={242} y2={230} stroke={LINE} markerEnd="url(#ah)" />
-      <line x1={446} y1={201} x2={446} y2={230} stroke={LINE} markerEnd="url(#ah)" />
-      <line x1={650} y1={201} x2={650} y2={230} stroke={LINE} markerEnd="url(#ah)" />
-      {[242, 446, 650].map((x) => <line key={x} x1={x} y1={306} x2={x} y2={344} stroke={LINE} markerEnd="url(#ah)" />)}
-      <line x1={854} y1={306} x2={854} y2={344} stroke={LINE} markerEnd="url(#ah)" />
-      <line x1={1058} y1={201} x2={1058} y2={344} stroke={LINE} markerEnd="url(#ah)" />
-      <text x={1066} y={280} fontSize={11.5} fill={MUTED}>prompts</text>
-      <text x={1150} y={408} fontSize={11.5} fill={MUTED} textAnchor="end">container.ts connects every class once</text>
+      <line x1={650} y1={92} x2={650} y2={116} stroke={LINE} markerEnd="url(#ah)" />
+      {[242, 446, 650].map((x) => <line key={`s${x}`} x1={x} y1={240} x2={x} y2={260} stroke={LINE} markerEnd="url(#ah)" />)}
+      {[242, 446, 650].map((x) => <line key={x} x1={x} y1={340} x2={x} y2={364} stroke={LINE} markerEnd="url(#ah)" />)}
+      <line x1={854} y1={340} x2={854} y2={364} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={1058} y1={225} x2={1058} y2={364} stroke={LINE} markerEnd="url(#ah)" />
+      <text x={1066} y={300} fontSize={11.5} fill={MUTED}>prompts</text>
+      <text x={1150} y={428} fontSize={11.5} fill={MUTED} textAnchor="end">server/container.ts connects every class once</text>
       <Badge n={1} x={1146} y={24} />
-      <Badge n={2} x={330} y={114} />
-      <Badge n={3} x={1146} y={114} />
-      <Badge n={4} x={330} y={236} />
-      <Badge n={5} x={942} y={114} />
-      <FactRow y={426} x0={14} width={1136} facts={[
+      <Badge n={2} x={330} y={122} />
+      <Badge n={3} x={1146} y={122} />
+      <Badge n={4} x={330} y={266} />
+      <Badge n={5} x={942} y={122} />
+      <FactRow y={444} x0={14} width={1136} facts={[
         ["Routes: the front door.", "No logic, one call each."],
         ["Services: the steps of", "a screen, one class each."],
         ["One place for AI: change", "the model in one line."],
