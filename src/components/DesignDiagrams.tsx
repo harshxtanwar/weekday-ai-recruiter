@@ -215,6 +215,7 @@ export function ERDiagram() {
   const cand: Table = { x: 360, y: 20, name: "candidates", cols: [["PK id", "serial"], ["FK job_id", "→ jobs"], ["caller", "text"], ["name, email, phone", "text"], ["status", "1 of 9 SOP"], ["resume_path", "→ Blob"], ["prep", "jsonb · AI brief"], ["transcript", "text"], ["answers", "jsonb · value+quote"], ["summary", "jsonb · fit, flags"], ["audit", "jsonb · QA"], ["prior_ic", "text"]] };
   const rec: Table = { x: 720, y: 20, name: "recordings", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["path", "→ Blob"], ["duration_sec", "int"], ["source", "mic | demo"]] };
   const ev: Table = { x: 720, y: 190, name: "events", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["type", "call, status, resume…"], ["detail", "text"], ["created_at", "timestamptz"]] };
+  const ai: Table = { x: 720, y: 350, name: "ai_calls", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["step", "prep, extract…"], ["input/output_tokens", "int"], ["cost_usd", "numeric"]] };
   const crow = (x: number, y: number) => (
     <g stroke={INK} strokeWidth={1.2}>
       <line x1={x} y1={y} x2={x - 10} y2={y - 6} />
@@ -223,11 +224,12 @@ export function ERDiagram() {
     </g>
   );
   return (
-    <svg viewBox="0 0 990 330" className="h-auto w-full" role="img" aria-label="Database entity relationship diagram">
+    <svg viewBox="0 0 990 500" className="h-auto w-full" role="img" aria-label="Database entity relationship diagram">
       <TableBox t={jobs} />
       <TableBox t={cand} w={280} />
       <TableBox t={rec} />
       <TableBox t={ev} />
+      <TableBox t={ai} />
       <line x1={270} y1={90} x2={360} y2={90} stroke={INK} strokeWidth={1.2} />
       {crow(360, 90)}
       <text x={315} y={82} fontSize={11} fill={MUTED} textAnchor="middle">1 → many</text>
@@ -235,6 +237,8 @@ export function ERDiagram() {
       {crow(720, 80)}
       <path d="M640,150 C680,150 680,250 720,250" stroke={INK} strokeWidth={1.2} fill="none" />
       {crow(720, 250)}
+      <path d="M640,170 C690,170 680,410 720,410" stroke={INK} strokeWidth={1.2} fill="none" />
+      {crow(720, 410)}
       <text x={20} y={250} fontSize={11.5} fill={MUTED}>Indexes: candidates(caller, status),</text>
       <text x={20} y={268} fontSize={11.5} fill={MUTED}>candidates(lower(email)), events(candidate_id, created_at)</text>
       <text x={20} y={300} fontSize={11.5} fill={MUTED}>Files (PDFs, audio) live in private Blob; rows store only the path.</text>

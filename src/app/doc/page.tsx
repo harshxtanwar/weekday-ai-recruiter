@@ -8,7 +8,7 @@ export const metadata = { title: "Screenpilot · PRD & design" };
 const TOC: [string, string][] = [
   ["problem", "Problem"],
   ["flow", "Where it fits"],
-  ["scope", "What v1 does"],
+  ["scope", "What the prototype does"],
   ["metrics", "Success metrics"],
   ["hld", "High-level design"],
   ["lld", "Low-level design"],
@@ -33,6 +33,18 @@ const Diagram = ({ children, min = 700 }: { children: React.ReactNode; min?: num
   <div className="card overflow-x-auto p-4"><div style={{ minWidth: min }}>{children}</div></div>
 );
 
+function Explain({ oneLine, steps }: { oneLine: string; steps: string[] }) {
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-neutral-50 p-5">
+      <div className="text-xs font-semibold uppercase tracking-wide text-gold">How to read this</div>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-neutral-700">
+        {steps.map((s) => <li key={s}>{s}</li>)}
+      </ol>
+      <p className="mt-3 border-t border-line pt-3 text-sm"><b>In one line:</b> {oneLine}</p>
+    </div>
+  );
+}
+
 function Table({ head, rows }: { head?: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className="card overflow-x-auto">
@@ -56,7 +68,7 @@ function Table({ head, rows }: { head?: string[]; rows: React.ReactNode[][] }) {
 
 export default function Doc() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[180px_1fr]">
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[180px_minmax(0,1fr)]">
       <aside className="hidden lg:block">
         <nav className="sticky top-24 space-y-1 text-sm">
           <div className="mb-3 text-xs font-medium text-muted">Read in this order</div>
@@ -68,7 +80,7 @@ export default function Doc() {
         </nav>
       </aside>
 
-      <article>
+      <article className="min-w-0">
         <p className="label">PRD + system design · one page</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Screenpilot</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">
@@ -112,22 +124,33 @@ export default function Doc() {
         <Sec id="flow" n={2} title="Where it fits">
           <p className="mb-4 text-sm text-muted">Candidates reach the caller already sourced and interested. The IC call is the first human screen.</p>
           <FlowLanes />
+          <Explain
+            oneLine="A role comes in, Weekday finds and contacts candidates, and Screenpilot takes over from the moment a candidate says “interested” until the call is written up and checked."
+            steps={[
+              "Steps 1-4 already exist at Weekday: the client shares a JD, candidates are found in Weekday's database and contacted by email and WhatsApp, and some reply “interested”.",
+              "Step 5: each interested candidate lands in a caller's queue.",
+              "Step 6: if the resume is missing, the resume agent attaches it as soon as the candidate emails it.",
+              "Steps 7-9: the caller gets a script, makes the call with live help, and gets the summary and write-up at the end.",
+              "Step 10: an admin sees every caller's numbers and can check any call. Step 11 (next): the account manager sends the profile to the client.",
+            ]}
+          />
         </Sec>
 
-        <Sec id="scope" n={3} title="What v1 does">
+        <Sec id="scope" n={3} title="What the prototype does">
+          <p className="mb-4 text-sm text-muted">Each requirement in the work-trial brief, and how the prototype meets it.</p>
           <Table
-            head={["Brief asks", "Built"]}
+            head={["The brief asks for", "What the prototype does"]}
             rows={[
-              ["JD + resume (PDF or text)", "Add candidate · resumes also arrive by email and attach themselves"],
-              ["Personalised questions", "A call script: the 15 IC questions, client questions and one gap probe, in a natural order"],
-              ["Help run the screen", "Live co-pilot: records, transcribes, fills the sheet, shows “say next”"],
-              ["Structured summary", "Fit score, flags, next step, SOP status; write-up in the dashboard template"],
-              ["Recruiter view", "Queue + daily targets + end-of-day review; admin view with QA"],
+              ["Take a JD and a resume", "Add a candidate with a JD and a PDF or pasted resume. Resumes emailed by candidates are attached automatically."],
+              ["Personalised screening questions", "Writes a call script: the 15 standard questions, the client's extra questions, and questions about career gaps, in the order to ask them."],
+              ["Help run the screen", "During the call: records and transcribes it, fills in the answers, and shows the next question to ask."],
+              ["A structured summary", "After the call: fit score against the JD, green and red flags, next step, status, and the write-up to paste into the dashboard."],
+              ["A recruiter view", "A call queue with daily targets. An admin view shows each caller's numbers and AI cost."],
             ]}
           />
           <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
-            <div className="card p-4"><b>Why assist the caller, not an AI voice call.</b> <span className="text-neutral-700">Candidates ask questions back and need a human. The slow, error-prone part is the admin, so automate that.</span></div>
-            <div className="card p-4"><b>Out of v1.</b> <span className="text-neutral-700">AI calling, Exotel, writing to the real dashboard/Airtable, login.</span></div>
+            <div className="card p-4"><b>Why help the caller instead of an AI making the call.</b> <span className="text-neutral-700">Candidates ask questions back and some answers only come out in follow-ups. A person handles that well; the slow part is the admin around the call.</span></div>
+            <div className="card p-4"><b>Not in the prototype.</b> <span className="text-neutral-700">AI phone calls, Exotel, writing to Weekday&apos;s real dashboard or Airtable, login.</span></div>
           </div>
         </Sec>
 
@@ -135,7 +158,7 @@ export default function Doc() {
           <Table
             head={["Metric", "Definition", "Target"]}
             rows={[
-              ["Conversion", "Complete or resume-FU ÷ assigned candidates", "≥ 80% / day (team target)"],
+              ["Conversion", "Candidates with all info collected (or only the resume pending) ÷ candidates assigned", "≥ 80% a day (team target)"],
               ["Wrap-up time", "Hang-up → status set", "< 60 s"],
               ["Questions answered", "Required IC questions filled on converted calls", "≥ 95%"],
               ["Matches the call", "Written answers whose quote is found in the transcript", "≥ 90%"],
@@ -146,20 +169,32 @@ export default function Doc() {
 
         <Sec id="hld" n={5} title="High-level design" kicker="what runs where">
           <Diagram><HLD /></Diagram>
-          <ul className="mt-4 space-y-1 text-sm text-neutral-700">
-            <li>• <b>One Next.js app on Vercel.</b> Every API route is a stateless serverless function; Vercel adds instances with load.</li>
-            <li>• <b>Not microservices, on purpose.</b> ~500 calls a day doesn&apos;t need them. Clear layers let any service split out later.</li>
-            <li>• <b>The bottleneck is the LLM</b> (latency, cost, rate limits), not the servers or the database.</li>
-          </ul>
+          <Explain
+            oneLine="The browser talks to one app on Vercel; that app stores records in Postgres, files in Blob storage, and asks Claude for anything that needs judgement."
+            steps={[
+              "Start on the left. The caller uses the app in Chrome. The browser itself turns speech into text and records the call audio, so that costs nothing.",
+              "Everything else runs in one Next.js app on Vercel (the dashed box). Pages are built on the server; buttons call API routes.",
+              "API routes only receive the request and pass it to a service. Services hold the logic; fixed rules (hike %, status) are plain code.",
+              "On the right are the three things the app depends on: Postgres keeps every record, Blob keeps the PDFs and recordings, Claude writes the script, fills the answers and writes the summary.",
+              "Bottom left: when a candidate emails a resume, the email service sends it to the app (a webhook), and the resume agent attaches it.",
+              "Why one app and not microservices: about 500 calls a day doesn't need them. The layers inside are separate, so any one can be split out later.",
+            ]}
+          />
         </Sec>
 
         <Sec id="lld" n={6} title="Low-level design" kicker="how the code is organised">
           <Diagram min={900}><ClassDiagram /></Diagram>
-          <ul className="mt-4 space-y-1 text-sm text-neutral-700">
-            <li>• <b>Routes are thin.</b> They parse input and call one service method.</li>
-            <li>• <b>Services hold the use cases.</b> Repositories own SQL. Only <code>ScreeningAI</code> talks to Claude.</li>
-            <li>• <b>Rules are pure code</b> (hike %, SOP, quote check), so they are exact and unit tested.</li>
-          </ul>
+          <Explain
+            oneLine="Each request goes down the layers: route → service → repository or AI → database. Each layer has one job."
+            steps={[
+              "Follow one click, “Wrap up the call”. The browser sends POST /api/candidates/1/summary.",
+              "The route (top row) reads the candidate id and calls one method: CandidateService.summarize(1).",
+              "The service loads the candidate and the job through CandidateRepository, the only place that writes SQL for candidates.",
+              "It asks ScreeningAI for the summary. ScreeningAI is the only class that calls Claude; it checks the reply against a schema and logs tokens and cost.",
+              "The service then applies the status rule from domain/ (plain code, unit tested), saves the summary, and adds an entry to the EventLog.",
+              "The route returns the result. To change the database or the AI provider, only one class changes.",
+            ]}
+          />
           <div className="mt-4">
             <Table
               head={["Endpoint", "Does"]}
@@ -176,22 +211,42 @@ export default function Doc() {
           </div>
         </Sec>
 
-        <Sec id="data" n={7} title="Data model" kicker="4 tables">
+        <Sec id="data" n={7} title="Data model" kicker="5 tables">
           <Diagram><ERDiagram /></Diagram>
+          <Explain
+            oneLine="One job has many candidates; every recording, event and AI call belongs to one candidate."
+            steps={[
+              "jobs is the starting point: one row per client role, with the JD and the account manager's extra questions. Its key is id.",
+              "candidates holds one row per candidate for that role. job_id points back to the job, so “all candidates for Kestrel Pay” is one lookup. caller says whose queue they are in.",
+              "Everything from the call lives on the candidate row: the script (prep), the transcript, the answers, the summary and the QA result. Answers are stored as JSON because each client adds different questions.",
+              "Three tables hang off candidates through candidate_id: recordings (one row per call recording; the audio file itself is in Blob), events (a log of everything that happened, used for the timeline and the daily metrics) and ai_calls (tokens and cost of every Claude request).",
+              "Example: Rakesh's AI cost = ai_calls joined to candidates where caller = 'Rakesh'.",
+            ]}
+          />
         </Sec>
 
         <Sec id="sequence" n={8} title="One live call, step by step">
           <Diagram><LiveCallSequence /></Diagram>
+          <Explain
+            oneLine="During the call the browser sends the transcript every 20 seconds; Claude returns answers with quotes; code checks the quotes and the sheet updates."
+            steps={[
+              "Read top to bottom; each arrow is one message. The four columns are the browser, the app's API, Claude, and storage.",
+              "Call starts: the browser starts transcribing and recording, and the app logs “call started”.",
+              "Every 20 seconds: the browser sends the transcript so far. Claude returns each answer with the exact words it came from. Code checks those words are really in the transcript, keeps anything the caller typed, saves, and the sheet on screen updates.",
+              "Call ends: the recording is uploaded and stored, and the app logs “call ended”.",
+              "Wrap-up: Claude writes the summary from the resume, JD, answers and any earlier call notes; it is saved with a status change.",
+            ]}
+          />
         </Sec>
 
         <Sec id="risks" n={9} title="Risks">
           <Table
-            head={["Risk", "Built in v1", "Next"]}
+            head={["Risk", "In the prototype", "Next"]}
             rows={[
               ["Made-up answers", "Every answer needs a quote; code checks it; caller edits never overwritten; admin QA", "Block “Completed” while any answer is unverified"],
               ["Bias", "Fit scored only against the JD's stated must-haves; comms rating stays human", "Monthly audit of scores by college and location"],
               ["Cost per call", "Every Claude call is metered (tokens, $, latency) per candidate. Measured: $0.28 for a 2-min demo call; ~$0.65 (₹55) projected for a 5-min call", "Small model for live fill + send only new lines → ~₹9; under ₹5 with a mid model for script/summary"],
-              ["Bad data from ops", "Evidence %, contradictions and most-missed questions per caller", "Auto-QA 5% of calls daily"],
+              ["Bad data from callers", "Per caller: answers matching the call, contradictions, most-missed questions", "Auto-check 5% of calls daily"],
             ]}
           />
         </Sec>
@@ -222,6 +277,14 @@ export default function Doc() {
             ]}
           />
           <div className="mt-6"><Diagram><Architecture /></Diagram></div>
+          <Explain
+            oneLine="Today the prototype covers the call. In production, every trigger becomes an event, small agents handle each job, and one sync layer writes the results to every Weekday system."
+            steps={[
+              "Left: things that start work (a reply, an assignment, a call, a schedule). Each becomes an event on a queue, so nothing is lost if a step fails.",
+              "Middle: one agent per job. Coloured boxes are built today; grey ones are next.",
+              "Right: the sync layer writes each result once to the dashboard, Airtable and WhatsApp, so no one types the same data twice.",
+            ]}
+          />
         </Sec>
       </article>
     </div>
