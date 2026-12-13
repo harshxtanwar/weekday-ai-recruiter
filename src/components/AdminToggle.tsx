@@ -27,6 +27,8 @@ export function AdminToggle() {
   const admin = useAdmin();
   const router = useRouter();
   const path = usePathname();
+  // Only inside the app; the homepage, PRD and design doc have no admin mode.
+  if (!path.startsWith("/app")) return null;
   const flip = () => {
     const next = !admin;
     setAdmin(next);
