@@ -67,54 +67,54 @@
   },
   {
    "t": 70.24,
-   "line": "Recruiter: Fair. The JD asks for 6 plus years and leading engineers. You have about a year and a half full-time. How do you see that?"
+   "line": "Recruiter: Fair. The JD asks for 6 plus years and leading engineers. You have about two and a half years. How do you see that?"
   },
   {
-   "t": 77.21,
+   "t": 77.19,
    "line": "Candidate: I know I'm early. I have mentored two interns and I own the batch processing pipeline end to end. I'm a fast learner, LeetCode Knight and all."
   },
   {
-   "t": 86.82,
+   "t": 86.81,
    "line": "Recruiter: How many engineers have you directly led?"
   },
   {
-   "t": 89.19,
+   "t": 89.18,
    "line": "Candidate: Formally none, I mentored two interns for about six months."
   },
   {
-   "t": 93.79,
+   "t": 93.78,
    "line": "Recruiter: Have you owned system design for a high throughput payments system?"
   },
   {
-   "t": 96.87,
+   "t": 96.86,
    "line": "Candidate: Not payments exactly. I designed our batch KYC verification pipeline, it does around 500 requests per second."
   },
   {
-   "t": 105.53,
+   "t": 105.51,
    "line": "Recruiter: Okay. Where are you based?"
   },
   {
-   "t": 107.34,
+   "t": 107.33,
    "line": "Candidate: Bangalore, Koramangala."
   },
   {
-   "t": 109.86,
+   "t": 109.85,
    "line": "Recruiter: The role is hybrid, three days a week from HSR. Is that fine?"
   },
   {
-   "t": 113.85,
+   "t": 113.84,
    "line": "Candidate: Is it three days fixed or flexible? ... Okay, yes, that works, HSR is close."
   },
   {
-   "t": 120.49,
+   "t": 120.48,
    "line": "Recruiter: And are you actively looking?"
   },
   {
-   "t": 122.39,
+   "t": 122.38,
    "line": "Candidate: Yes, actively."
   },
   {
-   "t": 124.29,
+   "t": 124.28,
    "line": "Recruiter: Great, thanks Arjun. We'll share your profile and get back."
   }
  ]
