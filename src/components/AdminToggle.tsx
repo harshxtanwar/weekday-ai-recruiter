@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 // Demo has no login: admin mode is a cookie the header toggle flips.
 const KEY = "sp_admin";
@@ -27,10 +28,11 @@ export function AdminToggle() {
   const router = useRouter();
   const path = usePathname();
   const flip = () => {
-    setAdmin(!admin);
-    // Switch between the caller queue and the team view; elsewhere, stay on the page.
-    if (path === "/app" || path === "/app/admin" || path === "/") router.push(admin ? "/app" : "/app/admin");
-    else router.refresh();
+    const next = !admin;
+    setAdmin(next);
+    // On a candidate page the toggle only shows or hides the QA panel; everywhere else it switches views.
+    if (path.startsWith("/app/c/")) router.refresh();
+    else router.push(next ? "/app/admin" : "/app");
   };
   return (
     <button onClick={flip} className="flex items-center gap-2 text-sm text-muted hover:text-ink" aria-pressed={admin}>
@@ -40,4 +42,16 @@ export function AdminToggle() {
       Admin
     </button>
   );
+}
+
+/** Header "Open app": lands on the view that matches the toggle. */
+export function OpenAppLink() {
+  const admin = useAdmin();
+  return <Link href={admin ? "/app/admin" : "/app"} className="btn-primary py-1.5">Open app</Link>;
+}
+
+/** The page decides the mode: the admin view turns it on, the caller queue turns it off. */
+export function SyncAdmin({ on }: { on: boolean }) {
+  useEffect(() => setAdmin(on), [on]);
+  return null;
 }

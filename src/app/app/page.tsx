@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { SyncAdmin } from "@/components/AdminToggle";
 import { CallerCards, DayReview } from "@/components/Metrics";
 import { FitBadge, StatusChip } from "@/components/StatusChip";
 import { STATUSES, icCompleteness } from "@/domain/ic";
@@ -9,6 +10,7 @@ import { CURRENT_CALLER, metrics, repo } from "@/server/container";
 export default function QueuePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <SyncAdmin on={false} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="label">Caller · {CURRENT_CALLER}</p>

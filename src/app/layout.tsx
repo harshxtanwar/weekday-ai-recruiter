@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminToggle } from "@/components/AdminToggle";
+import { AdminToggle, OpenAppLink } from "@/components/AdminToggle";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={<span className="w-20" />}>
                 <AdminToggle />
               </Suspense>
-              <Link href="/app" className="btn-primary py-1.5">Open app</Link>
+              <OpenAppLink />
             </div>
           </nav>
         </header>

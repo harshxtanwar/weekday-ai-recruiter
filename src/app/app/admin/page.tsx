@@ -6,13 +6,13 @@ import { StatusChip } from "@/components/StatusChip";
 import { evidenceCoverage, icCompleteness } from "@/domain/ic";
 import { metrics, repo } from "@/server/container";
 import { CONVERSION_TARGET, DAILY_DIAL_TARGET } from "@/server/services/MetricsService";
-import AdminOn from "./AdminOn";
+import { SyncAdmin } from "@/components/AdminToggle";
 import SweepButton from "./SweepButton";
 
 export default function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <AdminOn />
+      <SyncAdmin on />
       <p className="label">Admin</p>
       <h1 className="text-3xl font-semibold tracking-tight">Team today</h1>
       <p className="mt-1 text-sm text-muted">Who is behind, and whose data can&apos;t be trusted. Red = below target.</p>
