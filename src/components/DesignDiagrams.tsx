@@ -81,7 +81,7 @@ export function HLD() {
   const svc: Node = { x: 300, y: 324, w: 340, h: 108, icon: "layers", tone: "app", title: "AI agents + rules", lines: ["Script, IC fill, summary, resumes"], tech: ["CandidateService · ScreeningAI", "ResumeAgent · domain/ rules"] };
   const pg: Node = { x: 704, y: 30, w: 210, h: 120, icon: "database", tone: "data", title: "Database", lines: ["Jobs, candidates, answers,", "calls, AI costs"], tech: ["Neon Postgres · 5 tables"] };
   const blob: Node = { x: 704, y: 166, w: 210, h: 120, icon: "file", tone: "data", title: "File storage", lines: ["Resume PDFs, call audio;", "private, served via the API"], tech: ["Vercel Blob"] };
-  const claude: Node = { x: 704, y: 320, w: 210, h: 112, icon: "ai", tone: "ai", title: "Claude (AI)", lines: ["Writes script, fills", "answers, writes summary"], tech: ["claude-sonnet-5-5 · JSON"], dark: true };
+  const claude: Node = { x: 704, y: 320, w: 210, h: 112, icon: "ai", tone: "ai", title: "Claude (AI)", lines: ["Writes script, fills", "answers, writes summary"], tech: ["sonnet-5-5 · haiku-5-5"], dark: true };
   return (
     <svg viewBox="0 0 930 548" className="h-auto w-full" role="img" aria-label="High-level design">
       <Arrows />
@@ -107,7 +107,7 @@ export function HLD() {
         ["Speech-to-text runs", "in the browser: free"],
         ["Screens show data;", "the API does actions"],
         ["Agents use Claude;", "rules are plain code"],
-        ["3 Claude calls per", "candidate, ~₹6 total"],
+        ["3 Claude calls per", "candidate, ~₹4 total"],
         ["Blob = the app's", "private file storage"],
         ["One app is enough", "for ~500 calls a day"],
       ]} />
@@ -137,8 +137,8 @@ const MSGS: { from: number; to: number; t: string }[] = [
 const PHASES: { from: number; to: number; title: string; lines: string[] }[] = [
   { from: 0, to: 2, title: "Before the call", lines: ["1 Claude call · ₹2"] },
   { from: 3, to: 4, title: "During the call", lines: ["No AI: nothing to pay"] },
-  { from: 5, to: 9, title: "Call ends", lines: ["1 Claude call over the", "whole call · ₹1.6"] },
-  { from: 10, to: 13, title: "Wrap-up", lines: ["1 Claude call · ₹1.5", "status set by code"] },
+  { from: 5, to: 9, title: "Call ends", lines: ["1 Haiku call over the", "whole call · ₹0.1"] },
+  { from: 10, to: 13, title: "Wrap-up", lines: ["1 Claude call · ₹1.6", "status set by code"] },
 ];
 
 export function LiveCallSequence() {
@@ -226,7 +226,7 @@ export function ClassDiagram() {
     { x: col(4), w: 184, t: "Claude (AI)" },
   ];
   return (
-    <svg viewBox="0 0 1160 516" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, storage">
+    <svg viewBox="0 0 1160 656" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, storage">
       <Arrows />
       {layer(52, "ROUTES")}
       {layer(170, "SERVICES")}
@@ -260,6 +260,22 @@ export function ClassDiagram() {
         ["Repositories: the only", "code touching the DB."],
         ["Rules are plain code,", "not AI; unit tested."],
       ]} />
+      <text x={14} y={540} fontSize={11} fontWeight={600} fill={MUTED} letterSpacing={1}>WHAT HAPPENS WHEN…</text>
+      {([
+        ["The caller opens a candidate", ["CandidateService.prep()", "→ ScreeningAI.prep() · Sonnet", "→ call script saved on the candidate"]],
+        ["The call ends", ["FileStore.save() keeps the audio", "→ ScreeningAI.extract() · Haiku", "→ Rules: quote check → IC sheet"]],
+        ["The caller clicks Wrap up", ["ScreeningAI.summarize() · Sonnet", "→ Rules: sopStatus() sets status", "→ EventLog.log() for metrics"]],
+        ["A candidate emails a resume", ["ResumeAgent.handle(email)", "→ newest PDF? FileStore.save()", "→ status moves on automatically"]],
+      ] as [string, string[]][]).map(([t, lines], i) => {
+        const w = (1136 - 3 * 10) / 4, x = 14 + i * (w + 10);
+        return (
+          <g key={t}>
+            <rect x={x} y={552} width={w} height={92} rx={10} fill="#fff" stroke="#d1d5db" />
+            <text x={x + 14} y={575} fontSize={12.5} fontWeight={700} fill={INK}>{t}</text>
+            {lines.map((l, j) => <text key={j} x={x + 14} y={597 + j * 16} fontSize={11} fontFamily="monospace" fill={GOLD}>{l}</text>)}
+          </g>
+        );
+      })}
     </svg>
   );
 }

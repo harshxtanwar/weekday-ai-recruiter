@@ -11,8 +11,11 @@ import { FileStore } from "../storage/FileStore";
 type Resume = { text?: string | null; path?: string | null };
 type Effort = "low" | "medium" | "high";
 
-/** Sonnet: half the price of Opus; quality is enough for structured extraction and summaries. */
-const MODEL = "claude-sonnet-5-5";
+/** Model per step. AI_MODEL overrides all (for side-by-side tests). Haiku has no server-side fallback. */
+// Tested side by side on the demo call: Haiku matched Sonnet on IC fill (13x cheaper) but invented a career gap
+// in the script and misread the hike reason in the summary, so judgement steps stay on Sonnet.
+const MODELS: Record<AiStep, string> = { prep: "claude-sonnet-5-5", extract: "claude-haiku-5-5", summary: "claude-sonnet-5-5", audit: "claude-sonnet-5-5" };
+const modelFor = (step: AiStep) => process.env.AI_MODEL ?? MODELS[step];
 
 const SYSTEM = `You are the AI co-pilot for Weekday's Recruiter Phone Screening (RPS) team in India.
 Callers phone candidates who replied "interested" to an outreach campaign, collect a fixed set of "IC" (info call)
@@ -94,10 +97,9 @@ export class ScreeningAI {
   private async call<T extends z.ZodType>(candidateId: number, step: AiStep, schema: T, content: Anthropic.Beta.BetaContentBlockParam[], effort: Effort): Promise<z.infer<T>> {
     const started = Date.now();
     const res = await this.api().beta.messages.parse({
-      model: MODEL,
+      model: modelFor(step),
       max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // on a safety refusal, the API retries on a fallback model
+      ...(modelFor(step).includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }), // on a refusal, retry on a fallback model
       system: SYSTEM,
       output_config: { effort, format: betaZodOutputFormat(schema) },
       messages: [{ role: "user", content }],

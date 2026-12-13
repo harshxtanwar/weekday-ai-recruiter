@@ -67,7 +67,7 @@ const AUTOMATIONS: { icon: IconName; name: string; when: string; does: string }[
 const RISKS: { risk: string; now: string; next: string }[] = [
   { risk: "Made-up answers", now: "Every answer needs a quote from the call; code checks it.", next: "Block “Completed” while any answer is unchecked." },
   { risk: "Bias", now: "Fit scored only on the JD's must-haves; comms rating stays human.", next: "Monthly audit of scores by college and city." },
-  { risk: "AI cost", now: "3 Claude calls per candidate, each one metered.", next: "Alert when a candidate costs over ₹10." },
+  { risk: "AI cost", now: "3 Claude calls per candidate, each one metered.", next: "Alert when a candidate costs over ₹8." },
   { risk: "Careless callers", now: "Admin sees each caller's match rate and contradictions.", next: "Auto-check 5% of calls daily." },
 ];
 
@@ -127,21 +127,30 @@ export default function Doc() {
           </div>
         </Sec>
 
-        <Sec id="cost" n={5} title="AI cost per candidate" lead="AI runs 3 times per candidate, never during the call. Measured on a demo call, Claude Sonnet.">
+        <Sec id="cost" n={5} title="AI cost per candidate" lead="AI runs 3 times per candidate, never during the call. Each step uses the cheapest model that gets it right.">
           <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
-            <Tile value="₹2.0" label="Call script" note="Once, before the call" />
-            <Tile value="₹1.6" label="IC fill" note="Once, after the call" />
-            <Tile value="₹1.5" label="Summary" note="Once, at wrap-up" />
-            <Tile value="~₹6" label="Per candidate" note="₹5.1 measured; a 7-min call adds ~₹1" accent />
+            <Tile value="₹2.0" label="Call script" note="Once, before the call · Sonnet" />
+            <Tile value="₹0.1" label="IC fill" note="Once, after the call · Haiku" />
+            <Tile value="₹1.6" label="Summary" note="Once, at wrap-up · Sonnet" />
+            <Tile value="~₹4" label="Per candidate" note="₹3.7 measured on the demo call" accent />
           </Tiles>
-          <p className="mt-4 text-muted">Before: ₹24 on the same call, when answers refreshed every 20 seconds on a larger model.</p>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="card p-5">
+              <div className="font-semibold">Why not the small model everywhere?</div>
+              <p className="mt-1 text-neutral-700">Tested side by side. Haiku matched Sonnet on the IC fill, so it does that step. On the call script it invented a career gap, and in the summary it misread the hike reason.</p>
+            </div>
+            <div className="card p-5">
+              <div className="font-semibold">Down from ₹24</div>
+              <p className="mt-1 text-neutral-700">The first version refreshed answers every 20 seconds on the largest model. One pass after the call does the same job.</p>
+            </div>
+          </div>
         </Sec>
 
         <Sec id="impact" n={6} title="Impact" lead="Today each caller covers 40 candidates a day, from 50-60 dials, in a 10-hour day. The team has 5-7 callers.">
           <div className="card space-y-5 p-6">
             {[
-              { label: "Today", admin: 5, total: 15, per: 40 },
-              { label: "With Screenpilot", admin: 1, total: 11, per: 55 },
+              { label: "Today", admin: 5, total: 15, per: 40, adminText: "Prep + write-up · 5 min" },
+              { label: "With Screenpilot", admin: 1, total: 11, per: 55, adminText: "1" },
             ].map((r) => (
               <div key={r.label}>
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -150,18 +159,23 @@ export default function Doc() {
                 </div>
                 <div className="flex h-9 overflow-hidden rounded-md text-sm font-medium text-white" style={{ width: `${(r.total / 15) * 100}%` }}>
                   <div className="grid place-items-center bg-ink" style={{ width: `${(7 / r.total) * 100}%` }}>Call · 7 min</div>
-                  <div className="grid place-items-center bg-neutral-400" style={{ width: `${(3 / r.total) * 100}%` }}>Missed dials · 3</div>
-                  <div className="grid place-items-center bg-amber-500" style={{ width: `${(r.admin / r.total) * 100}%` }}>{r.admin} min</div>
+                  <div className="grid place-items-center bg-neutral-400" style={{ width: `${(3 / r.total) * 100}%` }}>Unanswered · 3 min</div>
+                  <div className="grid place-items-center bg-amber-500" style={{ width: `${(r.admin / r.total) * 100}%` }}>{r.adminText}</div>
                 </div>
               </div>
             ))}
-            <p className="text-sm text-muted">Amber: prep and write-up today; checking the filled IC sheet with Screenpilot. 15 min = 600 min ÷ 40 candidates.</p>
+            <ul className="grid gap-2 border-t border-line pt-4 text-sm text-neutral-700 md:grid-cols-3">
+              <li className="flex gap-2"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm bg-ink" />The phone call itself.</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm bg-neutral-400" />Dials nobody picks up: 10-20 a day, spread across 40 candidates.</li>
+              <li className="flex gap-2"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm bg-amber-500" />Today: opening tools, finding the resume, typing the IC. With Screenpilot: checking the filled IC sheet.</li>
+            </ul>
+            <p className="text-sm text-muted">15 min = 10-hour day (600 min) ÷ 40 candidates.</p>
           </div>
           <div className="mt-5">
             <Tiles cols="sm:grid-cols-3">
               <Tile value="+37%" label="candidates per caller" note="40 → 55 a day" accent />
               <Tile value="7 → 5" label="callers for today's 280 a day" note="or the same 7 cover 385 a day" />
-              <Tile value="₹1.75L → ₹1.62L" label="team cost a month" note="5 × ₹25k pay + ₹37k AI (₹6 × 6,160 screens)" />
+              <Tile value="₹1.75L → ₹1.50L" label="team cost a month" note="5 × ₹25k pay + ₹25k AI (₹4 × 6,160 candidates)" />
             </Tiles>
           </div>
           <p className="mt-4 text-muted">Next lever: a WhatsApp agent asks each candidate for a call slot first, cutting the 10-20 dials a day that don&apos;t connect.</p>
@@ -191,8 +205,8 @@ export default function Doc() {
             <Tile value="≥ 90%" label="Answers match the call" />
             <Tile value="0" label="QA contradictions" />
             <Tile value="~7 min" label="Average call" />
-            <Tile value="≤ ₹6" label="AI cost per candidate" />
-            <Tile value="₹28 → ₹27" label="Cost per candidate" note="caller pay + AI" />
+            <Tile value="≤ ₹4" label="AI cost per candidate" />
+            <Tile value="₹28 → ₹25" label="Cost per candidate" note="caller pay + AI" />
           </Tiles>
         </Sec>
 

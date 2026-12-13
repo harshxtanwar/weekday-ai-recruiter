@@ -61,5 +61,5 @@ npm test                         # 15 unit tests
 1. Exotel recording webhook → server-side Hinglish STT (both speakers).
 2. Sync layer: write-up + structured fields + Airtable status in one write.
 3. Follow-up agent (FU1 → FU2 → final) with WATI templates.
-4. Cost: one post-call AI pass instead of live refreshes; Sonnet for every step → ~₹6/screen.
+4. Cost: one post-call AI pass instead of live refreshes; Haiku for IC fill, Sonnet for script and summary → ~₹4/candidate (measured ₹3.7).
 5. Eval set from audited calls; SSO and roles; PII redaction.
