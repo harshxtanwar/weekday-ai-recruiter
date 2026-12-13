@@ -30,6 +30,17 @@ async function Team() {
   const rows = await repo.candidates.list();
   const team = await metrics.team(rows);
   const [aiSteps, aiPer, aiByCaller] = await Promise.all([repo.usage.byStep(), repo.usage.perCandidate(), repo.usage.byCaller()]);
+  /** Plain reasons an admin should look at a caller today. */
+  const reviewFlags = (caller: string, contradictions: number) => {
+    const mine = rows.filter((r) => r.caller === caller);
+    const gaps = mine.filter((r) => r.status === "Completed all info" && icCompleteness(r.answers) < 100).length;
+    const typed = mine.filter((r) => r.transcript && (evidenceCoverage(r.answers) ?? 100) < 50).length;
+    return [
+      contradictions > 0 && `${contradictions} answer${contradictions > 1 ? "s" : ""} contradict the call`,
+      typed > 0 && `${typed} call${typed > 1 ? "s" : ""} mostly typed, not from the call`,
+      gaps > 0 && `${gaps} marked complete with gaps`,
+    ].filter(Boolean) as string[];
+  };
   const toReview = rows
     .filter((r) => r.transcript && (r.status === "Completed all info" || r.status === "Resume follow up"))
     .sort((a, b) => (evidenceCoverage(a.answers) ?? 100) - (evidenceCoverage(b.answers) ?? 100));
@@ -48,6 +59,7 @@ async function Team() {
               <th className="px-4 py-2 font-medium">Matches the call</th>
               <th className="px-4 py-2 font-medium">QA contradictions</th>
               <th className="px-4 py-2 font-medium">AI cost</th>
+              <th className="px-4 py-2 font-medium">Needs review</th>
               <th className="px-4 py-2 font-medium">Most missed</th>
             </tr>
           </thead>
@@ -59,9 +71,10 @@ async function Team() {
                 <td className="px-4 py-3">{m.dials}</td>
                 <td className={`px-4 py-3 ${bad(m.conversion < CONVERSION_TARGET)}`}>{m.conversion}%</td>
                 <td className={`px-4 py-3 ${bad((m.avgCompleteness ?? 100) < 90)}`}>{m.avgCompleteness != null ? `${m.avgCompleteness}%` : "—"}</td>
-                <td className={`px-4 py-3 ${bad((m.evidence ?? 100) < 80)}`}>{m.evidence != null ? `${m.evidence}%` : "—"}</td>
+                <td className={`px-4 py-3 ${bad((m.evidence ?? 100) < 90)}`}>{m.evidence != null ? `${m.evidence}%` : "—"}</td>
                 <td className={`px-4 py-3 ${bad(m.contradictions > 0)}`}>{m.contradictions}</td>
-                <td className="px-4 py-3">{aiByCaller.get(m.caller) ? `$${aiByCaller.get(m.caller)!.cost_usd.toFixed(2)}` : "—"}</td>
+                <td className="px-4 py-3">{aiByCaller.get(m.caller) ? `₹${Math.round(aiByCaller.get(m.caller)!.cost_usd * 85)}` : "—"}</td>
+                <td className="px-4 py-3 text-xs">{reviewFlags(m.caller, m.contradictions).map((f) => <div key={f} className="font-medium text-rose-600">{f}</div>)}{reviewFlags(m.caller, m.contradictions).length === 0 && <span className="text-muted">—</span>}</td>
                 <td className="px-4 py-3 text-xs text-muted">{m.mostMissed.map((x) => x.label).join(", ") || "—"}</td>
               </tr>
             ))}
@@ -76,8 +89,8 @@ async function Team() {
       <section>
         <h2 className="text-lg font-semibold tracking-tight">Resume agent</h2>
         <p className="mb-3 text-sm text-muted">
-          Watches campaign replies for resume PDFs and links. Attaches only a newer PDF than the one on file; links are logged for the caller.
-          Runs on every reply (webhook). The sweep catches missed replies; production runs it every 3 hours on a scheduler.
+          Watches replies to outbound campaigns for resume PDFs and links. Attaches only a newer PDF than the one on file; links are logged for the caller.
+          Runs on every reply (email webhook). The sweep re-checks every “Resume follow up” profile; in production a scheduler runs it every 3 hours.
         </p>
         <SweepButton />
       </section>
@@ -85,14 +98,14 @@ async function Team() {
       <section>
         <h2 className="text-lg font-semibold tracking-tight">AI cost</h2>
         <p className="text-sm text-muted">
-          Measured from every Claude API call. {aiPer.candidates} candidates · avg ${aiPer.avg_usd.toFixed(2)} (₹{Math.round(aiPer.avg_usd * 85)}) per candidate.
+          Measured from every Claude API call. {aiPer.candidates} candidate{aiPer.candidates === 1 ? "" : "s"} · avg ₹{Math.round(aiPer.avg_usd * 85)} per candidate.
         </p>
         <div className="card mt-3 p-4"><AiCostTable rows={aiSteps} /></div>
       </section>
 
       <section>
         <h2 className="text-lg font-semibold tracking-tight">Completed calls to review</h2>
-        <p className="text-sm text-muted">Sorted by lowest match. Open a call to read the transcript, play the recording, and run the QA check there if needed.</p>
+        <p className="text-sm text-muted">Sorted by lowest match. Open a call to read the transcript (and play the recording when there is one) and run the QA check.</p>
         <div className="card mt-3 overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-line text-left text-xs text-muted">

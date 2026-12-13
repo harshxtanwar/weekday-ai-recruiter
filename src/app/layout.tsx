@@ -18,15 +18,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="sticky top-0 z-30 border-b border-line/80 bg-white/80 backdrop-blur-md">
-          <nav className="mx-auto flex h-14 max-w-[1400px] items-center gap-8 px-6 text-sm">
+          <nav className="mx-auto flex h-14 max-w-[1400px] items-center gap-4 px-4 text-sm sm:gap-8 sm:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
               <span className="grid h-6 w-6 place-items-center rounded-md bg-gradient-to-br from-indigo-500 to-violet-600 text-[12px] font-bold text-white">S</span>
               Screenpilot
             </Link>
-            <div className="hidden items-center gap-6 text-muted sm:flex">
+            <div className="flex items-center gap-6 text-muted">
               <Link href="/doc" className="hover:text-ink">How it&apos;s built</Link>
             </div>
-            <div className="ml-auto flex items-center gap-5">
+            <div className="ml-auto flex items-center gap-3 sm:gap-5">
               <Suspense fallback={<span className="w-20" />}>
                 <AdminToggle />
               </Suspense>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useAdmin } from "@/components/AdminToggle";
 import { StatusChip } from "@/components/StatusChip";
 import { STATUSES, type Status } from "@/domain/ic";
@@ -12,6 +13,13 @@ import { useScreen, type Screen } from "./useScreen";
 
 export default function Workspace({ initial, caller }: { initial: Screen; caller: string }) {
   const s = useScreen(initial);
+  // Coming from "Add & prep the call": write the script straight away.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("prep") === "1" && !initial.prep) {
+      window.history.replaceState(null, "", window.location.pathname);
+      s.prep();
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const admin = useAdmin();
   const { c } = s;
 

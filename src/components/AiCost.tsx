@@ -2,7 +2,8 @@ import { STEP_LABEL, USD_TO_INR, type AiStep } from "@/domain/pricing";
 import type { StepCost } from "@/server/repositories/AiUsageRepository";
 
 const ORDER: AiStep[] = ["prep", "extract", "summary", "audit"];
-const usd = (n: number) => `$${n.toFixed(n < 0.1 ? 3 : 2)}`;
+/** Shown in rupees (USD × 85), like the rest of the product. */
+const usd = (n: number) => `₹${(n * 85).toFixed(n * 85 < 10 ? 1 : 0)}`;
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 /** Measured Claude usage, per product step. Source: the ai_calls table (one row per API call). */
@@ -38,7 +39,7 @@ export function AiCostTable({ rows, title }: { rows: StepCost[]; title?: string 
             <td className="py-1.5 text-right">{sorted.reduce((s, r) => s + r.calls, 0)}</td>
             <td />
             <td />
-            <td className="py-1.5 text-right">{usd(total)} · ₹{Math.round(total * USD_TO_INR)}</td>
+            <td className="py-1.5 text-right">{usd(total)}</td>
           </tr>
         </tbody>
       </table>

@@ -11,6 +11,8 @@ import { REAL_CANDIDATES, REAL_JOBS } from "./real-data.mjs";
 /** AI output (answers with quotes, summary) saved once by scripts/enrich-real.mjs, so a reset costs nothing. */
 const AI_FILE = new URL("./data/real-ai.json", import.meta.url);
 const REAL_AI = existsSync(AI_FILE) ? JSON.parse(readFileSync(AI_FILE, "utf8")) : {};
+const AUDIT_FILE = new URL("./data/team-audit.json", import.meta.url);
+const TEAM_AUDIT = existsSync(AUDIT_FILE) ? JSON.parse(readFileSync(AUDIT_FILE, "utf8")) : {};
 /** The demo keeps two synthetic Kestrel Pay candidates: the playable demo call and the email-a-resume flow. */
 const KEEP = new Set(["arjun-rathore", "rohan-kapoor"]);
 
@@ -119,7 +121,8 @@ function withTranscript(answers) {
 let clock = Date.now() - 4 * 3600e3;
 async function events(id, list) {
   for (const [type, detail] of list) {
-    clock += (type === "call_ended" ? 5 : type === "wrapup" ? 0 : 2) * 60e3 + Math.floor(Math.random() * 60e3);
+    const dur = /(\d+)m (\d+)s/.exec(detail ?? "");
+    clock += type === "call_ended" && dur ? (+dur[1] * 60 + +dur[2]) * 1e3 : (type === "call_ended" ? 5 : type === "wrapup" ? 0 : 2) * 60e3 + Math.floor(Math.random() * 60e3);
     await sql`insert into events (candidate_id, type, detail, created_at) values (${id}, ${type}, ${detail}, ${new Date(Math.min(clock, Date.now() - 60e3)).toISOString()})`;
   }
 }
@@ -163,6 +166,7 @@ if (n === 0) {
               ${m.resume}, ${m.resume ? "campaign reply" : null}, ${m.resume ? new Date(Date.now() - 864e5).toISOString() : null}, ${!!m.resume},
               ${m.status}, ${m.notes ?? null}, ${m.transcript ?? null}, ${answers ? JSON.stringify(answers) : null})
       returning id`;
+    if (TEAM_AUDIT[m.name]) await sql`update candidates set audit = ${JSON.stringify(TEAM_AUDIT[m.name])} where id = ${row.id}`;
     const ev = [];
     for (let i = 0; i < m.dials; i++) ev.push(["call_started", "Call started"]);
     if (m.transcript || m.connected) ev.push(["call_ended", `Call ended · ${3 + (row.id % 4)}m 10s`]);

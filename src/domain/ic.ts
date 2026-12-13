@@ -277,3 +277,15 @@ export function amSummary(a: Answers | null | undefined, status?: string): AmPoi
   }
   return out;
 }
+
+const SHORT_LABEL: Partial<Record<IcKey, string>> = {
+  npNegotiableTo: "Notice negotiable to", whySwitch: "Why switch", whyThisOpportunity: "Why this role", ctcFixed: "CTC fixed",
+  ctcVariable: "CTC variable", ctcEsops: "ESOPs", expectedCtc: "Expected CTC", hikeReason: "Hike reason", offers: "Offers in hand",
+  offerNotAcceptingReason: "Why not accepting the offer", seenCompanyPage: "Seen company page", commsRating: "Comms rating",
+  currentLocation: "Current location", locationNote: "Location note", jobSearchStatus: "Job search status", noticePeriod: "Notice period",
+  npNegotiable: "Notice negotiable", currentCompany: "Current company",
+};
+/** A short, human label for metrics and QA lists (the full labels are the team's template text). */
+export function shortLabel(key: string): string {
+  return SHORT_LABEL[key as IcKey] ?? key;
+}

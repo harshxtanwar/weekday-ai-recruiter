@@ -36,7 +36,7 @@ export function IcSheet({ s, caller }: { s: ScreenState; caller: string }) {
           {s.transcript.trim() && !s.listening && !s.demoRunning && filled < required.size / 2 && (
             <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-gold-soft p-3">
               <span className="text-sm text-indigo-900">There is a transcript, but the sheet is mostly empty.</span>
-              <button onClick={s.extract} disabled={!!s.busy} className="btn-gold shrink-0 py-1.5">
+              <button onClick={() => s.extract(true)} disabled={!!s.busy} className="btn-gold shrink-0 py-1.5">
                 {s.busy === "extract" ? "Reading the call…" : "Fill from the call"}
               </button>
             </div>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <section className="relative flex min-h-[calc(100vh-8rem)] items-center overflow-hidden">
+    <section className="relative flex min-h-[calc(100vh-11rem)] items-center overflow-hidden">
       <div className="bg-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-3xl px-6 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs text-muted shadow-sm">

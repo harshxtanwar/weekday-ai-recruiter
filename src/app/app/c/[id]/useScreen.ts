@@ -32,6 +32,7 @@ export function useScreen(initial: Screen) {
   const [speed, setSpeed] = useState(1.5);
   /** Script steps the caller ticked during the call (no AI runs while the call is live). */
   const [ticked, setTicked] = useState<number[]>([]);
+  const [micWaiting, setMicWaiting] = useState(false);
   const tick = (i: number) => setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]));
 
   const base = `/api/candidates/${initial.id}`;
@@ -74,22 +75,24 @@ export function useScreen(initial: Screen) {
     [base, run, refresh],
   );
 
-  const extract = useCallback(async () => {
+  /** One AI pass over the whole transcript. `force` re-reads a transcript that was already read (the button). */
+  const extract = useCallback(async (force = false) => {
     const { transcript: t, answers: a } = latest.current;
-    if (!t.trim() || inFlight.current || t === lastExtracted.current) return;
+    if (!t.trim() || inFlight.current || (!force && t === lastExtracted.current)) return;
     inFlight.current = true;
     setBusy("extract");
     try {
       const r = await api<{ answers: Answers }>(`${base}/extract`, { method: "POST", body: JSON.stringify({ transcript: t, answers: a }) });
       lastExtracted.current = t;
       setAnswers(r.answers);
+      refresh(); // AI cost and activity update
     } catch (e) {
       setError((e as Error).message);
     } finally {
       inFlight.current = false;
       setBusy(null);
     }
-  }, [base]);
+  }, [base, refresh]);
 
   const summarize = useCallback(async () => {
     await extract();
@@ -148,11 +151,14 @@ export function useScreen(initial: Screen) {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return setError("Live transcription needs Chrome or Edge. You can paste a transcript instead.");
     let stream: MediaStream;
+    setMicWaiting(true);
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      setMicWaiting(false);
       return setError("Microphone permission was denied.");
     }
+    setMicWaiting(false);
     const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
     const mr = new MediaRecorder(stream, { mimeType: mime || undefined, audioBitsPerSecond: 32000 });
     const chunks: Blob[] = [];
@@ -272,7 +278,7 @@ export function useScreen(initial: Screen) {
 
   return {
     c, answers, transcript, setTranscript, interim, busy, error, listening, demoRunning, speed, setSpeed,
-    callStarted, hasResume, extraQuestions, ticked, tick, demoEmail: !!initial.demoEmail,
+    callStarted, hasResume, extraQuestions, ticked, tick, demoEmail: !!initial.demoEmail, micWaiting,
     prep, extract, summarize, audit, editAnswer, editExtra, setStatus, saveTranscript,
     startCall, endCall, playDemo, skipDemo, simulateEmail,
   };

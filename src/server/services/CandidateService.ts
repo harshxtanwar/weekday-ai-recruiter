@@ -67,6 +67,12 @@ export class CandidateService {
     const c = await this.load(id);
     const next = await this.ai.extract(id, c.job, c.prep, transcript, answers ?? c.answers ?? {});
     await this.candidates.setTranscript(id, transcript);
+    // A transcript added without a recorded call (pasted from another recorder) still counts as a call in the day's numbers.
+    const evs = await this.events.forCandidate(id);
+    if (!evs.some((e) => e.type === "call_started")) {
+      await this.events.log(id, "call_started", "Call logged from a pasted transcript");
+      await this.events.log(id, "call_ended", "Call ended · transcript pasted");
+    }
     await this.candidates.setAnswers(id, next);
     return next;
   }

@@ -33,7 +33,7 @@ function FactBox({ n, x, y, w, lines, title }: { n: number; x: number; y: number
       <Badge n={n} x={x + 18} y={y + 20} />
       {title && <text x={x + 36} y={y + 24} fontSize={12.5} fontWeight={700} fill={INK}>{title}</text>}
       {lines.map((l, i) => (
-        <text key={i} x={x + 36} y={y + (title ? 42 : 24) + i * 16} fontSize={11.5} fill="#312e81">{l}</text>
+        <text key={i} x={x + 34} y={y + (title ? 42 : 24) + i * 16} fontSize={11} fill="#312e81">{l}</text>
       ))}
     </g>
   );
@@ -206,18 +206,18 @@ function ClassBox({ c }: { c: Cls }) {
 export function ClassDiagram() {
   const col = (i: number) => 150 + i * 204;
   const layer = (y: number, label: string) => <text x={14} y={y} fontSize={11} fontWeight={600} fill={MUTED} letterSpacing={1}>{label}</text>;
-  const routes: Cls = { x: 150, y: 20, w: 1000, name: "API routes", lines: ["Receive a click or an email → call one service → send back the result"], code: ["app/api/candidates/[id]/{prep, extract, summary, audit, call, recordings}/route.ts · app/api/inbound/email · server/http.ts"] };
+  const routes: Cls = { x: 150, y: 20, w: 1000, name: "API routes", lines: ["Receive a click or an email → call one service → send back the result"], code: ["app/api/candidates/[id]/{prep, extract, summary, audit, call, recordings}/route.ts · app/api/inbound/email · app/api/agents/resume-sweep"] };
   const svc: Cls[] = [
     { x: col(0), y: 118, w: 184, name: "CandidateService", lines: ["Runs each step of a", "screen"], code: ["create() prep()", "extract() summarize()", "setStatus()"] },
     { x: col(1), y: 118, w: 184, name: "ResumeAgent", lines: ["Finds the newest", "resume, attaches it"], code: ["parse(email)", "handle(email)", "sweep()"] },
     { x: col(2), y: 118, w: 184, name: "MetricsService", lines: ["Screens, conversion,", "quality per caller"], code: ["forCaller(name)", "team()"] },
     { x: col(3), y: 118, w: 184, name: "Rules (domain/)", lines: ["Plain code, no AI,", "unit tested"], code: ["renderWriteUp()", "hikePercent()", "sopStatus() · quote check"] },
-    { x: col(4), y: 118, w: 184, name: "ScreeningAI", lines: ["Only class calling", "Claude; logs cost"], code: ["prep() extract()", "summarize() audit()"], dark: true },
+    { x: col(4), y: 118, w: 184, name: "ScreeningAI", lines: ["Only class calling", "Claude; logs cost"], code: ["prep() extract()", "summarize() audit()", "→ AiUsageRepository"], dark: true },
   ];
   const data: Cls[] = [
     { x: col(0), y: 262, w: 184, name: "CandidateRepo", lines: ["Reads, saves candidates"], code: ["list() get() setAnswers()"] },
     { x: col(1), y: 262, w: 184, name: "JobRepository", lines: ["Reads, saves jobs"], code: ["list() get() create()"] },
-    { x: col(2), y: 262, w: 184, name: "EventLog", lines: ["Logs every action"], code: ["log() forCandidate()"] },
+    { x: col(2), y: 262, w: 184, name: "EventLog · Recordings", lines: ["Actions, audio rows"], code: ["log() · RecordingRepo"] },
     { x: col(3), y: 262, w: 184, name: "FileStore", lines: ["PDFs and audio"], code: ["save() read() respond()"] },
   ];
   const store = [
@@ -241,7 +241,7 @@ export function ClassDiagram() {
           <text x={s.x + s.w / 2} y={391} fontSize={13} fontWeight={600} fill={s.t.startsWith("Claude") ? "#fff" : INK} textAnchor="middle">{s.t}</text>
         </g>
       ))}
-      <line x1={650} y1={92} x2={650} y2={116} stroke={LINE} markerEnd="url(#ah)" />
+      {[242, 446, 650].map((x) => <line key={`r${x}`} x1={x} y1={92} x2={x} y2={116} stroke={LINE} markerEnd="url(#ah)" />)}
       {[242, 446, 650].map((x) => <line key={`s${x}`} x1={x} y1={240} x2={x} y2={260} stroke={LINE} markerEnd="url(#ah)" />)}
       {[242, 446, 650].map((x) => <line key={x} x1={x} y1={340} x2={x} y2={364} stroke={LINE} markerEnd="url(#ah)" />)}
       <line x1={854} y1={340} x2={854} y2={364} stroke={LINE} markerEnd="url(#ah)" />
@@ -335,7 +335,7 @@ export function ERDiagram() {
       <path d="M640,170 C690,170 680,410 720,410" stroke={INK} strokeWidth={1.2} fill="none" />
       {crow(720, 410)}
       <Badge n={1} x={266} y={44} />
-      <Badge n={2} x={636} y={226} />
+      <Badge n={2} x={652} y={226} />
       <Badge n={3} x={966} y={194} />
       <Badge n={4} x={966} y={354} />
       <Badge n={5} x={966} y={24} />

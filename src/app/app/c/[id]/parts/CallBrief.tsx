@@ -34,8 +34,16 @@ export function CallBrief({ s, caller }: { s: ScreenState; caller: string }) {
 
 function Script({ s, caller }: { s: ScreenState; caller: string }) {
   const p = s.c.prep;
-  if (!s.hasResume) return <ResumeWaiting s={s} />;
-  if (!p) return s.busy === "prep" ? <Thinking text="Reading the resume against the JD… (about 20 s)" /> : <button onClick={s.prep} className="btn-gold">Write the call script</button>;
+  if (!p) {
+    if (s.busy === "prep") return <Thinking text={s.hasResume ? "Reading the resume against the JD… (about 20 s)" : "Writing the script from the JD… (about 20 s)"} />;
+    return (
+      <div className="space-y-3">
+        {!s.hasResume && <ResumeWaiting s={s} />}
+        {s.callStarted && <p className="text-sm text-muted">This call already happened; the transcript and IC sheet are on the right. A script helps only for a call back.</p>}
+        <button onClick={s.prep} className={s.callStarted ? "btn-ghost" : "btn-gold"}>{s.hasResume ? "Write the call script" : "Write the call script from the JD"}</button>
+      </div>
+    );
+  }
 
   const steps = p.talkTrack ?? [];
   const states = trackProgress(p, s.answers, s.c.job.extra_questions).map((st, i) => (s.ticked.includes(i) ? "done" : st));
@@ -89,10 +97,10 @@ function ResumeView({ s }: { s: ScreenState }) {
 function ResumeWaiting({ s }: { s: ScreenState }) {
   return (
     <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm">
-      <div className="font-medium text-amber-900">Waiting for the resume</div>
+      <div className="font-medium text-amber-900">No resume yet</div>
       <p className="mt-1 text-amber-900/80">
-        When {s.c.email ?? "the candidate"} replies with it, the resume agent attaches it here and moves the status on. It also checks every
-        “Resume follow up” profile on a schedule.
+        When {s.c.email ?? "the candidate"} replies with it, the resume agent attaches it here
+        {s.c.status === "Resume follow up" ? " and moves the status on" : ""}.
       </p>
       {s.demoEmail && (
         <button onClick={s.simulateEmail} disabled={!!s.busy} className="btn-gold mt-3">

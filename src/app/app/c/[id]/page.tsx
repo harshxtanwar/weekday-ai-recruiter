@@ -17,6 +17,7 @@ export default function CandidatePage(props: PageProps<"/app/c/[id]">) {
 async function Loader({ params }: PageProps<"/app/c/[id]">) {
   await connection();
   const id = Number((await params).id);
+  if (!Number.isInteger(id) || id <= 0) notFound();
   const c = await candidateService.detail(id).catch((e) => {
     if (e instanceof NotFoundError) notFound();
     throw e;

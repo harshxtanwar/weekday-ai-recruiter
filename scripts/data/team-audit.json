@@ -1,0 +1,464 @@
+{
+ "Karan Malhotra": {
+  "checkedAt": "2026-12-13T12:14:26.473Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Ledgerly (Staff Engineer)",
+    "verdict": "supported",
+    "note": "Said staff engineer at Ledgerly."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "60 days",
+    "verdict": "supported",
+    "note": "Said sixty days."
+   },
+   {
+    "field": "npNegotiable",
+    "written": "Yes",
+    "verdict": "supported",
+    "note": "Said yes, can negotiate."
+   },
+   {
+    "field": "npNegotiableTo",
+    "written": "30 days",
+    "verdict": "supported",
+    "note": "Said probably thirty days."
+   },
+   {
+    "field": "whySwitch",
+    "written": "wants end-to-end ownership of payouts",
+    "verdict": "supported",
+    "note": "Wants to own a payouts platform end to end."
+   },
+   {
+    "field": "whyThisOpportunity",
+    "written": "payouts domain fit",
+    "verdict": "supported",
+    "note": "Said payouts at SMB scale is his area."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "44",
+    "verdict": "supported",
+    "note": "Said 44 fixed."
+   },
+   {
+    "field": "ctcVariable",
+    "written": "4",
+    "verdict": "supported",
+    "note": "Said 4 variable."
+   },
+   {
+    "field": "ctcEsops",
+    "written": "0",
+    "verdict": "supported",
+    "note": "Said no ESOPs."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "55 LPA",
+    "verdict": "supported",
+    "note": "Said around 55."
+   },
+   {
+    "field": "offers",
+    "written": "No",
+    "verdict": "supported",
+    "note": "Said no offers right now."
+   },
+   {
+    "field": "seenCompanyPage",
+    "written": "Yes",
+    "verdict": "supported",
+    "note": "Said he read the website."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Bangalore",
+    "verdict": "supported",
+    "note": "Said Bangalore, Indiranagar."
+   },
+   {
+    "field": "jobSearchStatus",
+    "written": "Actively looking",
+    "verdict": "supported",
+    "note": "Said yes, actively."
+   }
+  ]
+ },
+ "Nisha Rao": {
+  "checkedAt": "2026-12-13T12:14:33.820Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Finvolve (Senior Engineer)",
+    "verdict": "supported",
+    "note": "Candidate said Finvolve, senior engineer."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "30 days",
+    "verdict": "supported",
+    "note": "Said thirty days."
+   },
+   {
+    "field": "npNegotiable",
+    "written": "No",
+    "verdict": "supported",
+    "note": "Said no, it's fixed."
+   },
+   {
+    "field": "whySwitch",
+    "written": "wants a lead role",
+    "verdict": "supported",
+    "note": "Said wants to move into a lead role."
+   },
+   {
+    "field": "whyThisOpportunity",
+    "written": "team size and payments problem",
+    "verdict": "supported",
+    "note": "Said team size and the payments problem."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "36",
+    "verdict": "supported",
+    "note": "Said 36 fixed."
+   },
+   {
+    "field": "ctcVariable",
+    "written": "3",
+    "verdict": "supported",
+    "note": "Said 3 variable."
+   },
+   {
+    "field": "ctcEsops",
+    "written": "0",
+    "verdict": "not_in_transcript",
+    "note": "ESOPs never discussed."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "48-50 LPA",
+    "verdict": "supported",
+    "note": "Said 48 to 50."
+   },
+   {
+    "field": "hikeReason",
+    "written": "step up to lead",
+    "verdict": "supported",
+    "note": "Said it's a step up to tech lead."
+   },
+   {
+    "field": "offers",
+    "written": "One offer (bank), not keen",
+    "verdict": "supported",
+    "note": "Said one bank offer, not keen."
+   },
+   {
+    "field": "seenCompanyPage",
+    "written": "Yes",
+    "verdict": "supported",
+    "note": "Said yes to website/LinkedIn."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Bangalore",
+    "verdict": "supported",
+    "note": "Said based in Bangalore."
+   },
+   {
+    "field": "jobSearchStatus",
+    "written": "Actively looking",
+    "verdict": "supported",
+    "note": "Said actively looking."
+   }
+  ]
+ },
+ "Aditya Kulkarni": {
+  "checkedAt": "2026-12-13T12:14:40.688Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Paystream",
+    "verdict": "supported",
+    "note": "Candidate said Paystream."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "90 days",
+    "verdict": "supported",
+    "note": "Said ninety days."
+   },
+   {
+    "field": "npNegotiable",
+    "written": "Not sure",
+    "verdict": "supported",
+    "note": "Said 'Maybe, not sure'."
+   },
+   {
+    "field": "whySwitch",
+    "written": "company slowing down",
+    "verdict": "supported",
+    "note": "Said company is slowing down."
+   },
+   {
+    "field": "whyThisOpportunity",
+    "written": "growth stage",
+    "verdict": "supported",
+    "note": "Said Series B and growing."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "40",
+    "verdict": "supported",
+    "note": "Said 40 fixed."
+   },
+   {
+    "field": "ctcVariable",
+    "written": "0",
+    "verdict": "supported",
+    "note": "Said nothing variable."
+   },
+   {
+    "field": "ctcEsops",
+    "written": "0",
+    "verdict": "not_in_transcript",
+    "note": "ESOPs never discussed."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "50 LPA",
+    "verdict": "supported",
+    "note": "Said 50 as expectation."
+   },
+   {
+    "field": "offers",
+    "written": "No",
+    "verdict": "supported",
+    "note": "Said no offers in hand."
+   },
+   {
+    "field": "seenCompanyPage",
+    "written": "No, asked to check",
+    "verdict": "supported",
+    "note": "Said 'Not yet, I will'."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Pune",
+    "verdict": "supported",
+    "note": "Said based in Pune."
+   },
+   {
+    "field": "jobSearchStatus",
+    "written": "Actively looking",
+    "verdict": "supported",
+    "note": "Said 'Actively'."
+   }
+  ]
+ },
+ "Deepak Verma": {
+  "checkedAt": "2026-12-13T12:14:47.668Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Moneyline",
+    "verdict": "supported",
+    "note": "Candidate said Moneyline."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "30 days",
+    "verdict": "contradicted",
+    "note": "Candidate said ninety days."
+   },
+   {
+    "field": "npNegotiable",
+    "written": "Yes",
+    "verdict": "contradicted",
+    "note": "Candidate said notice period is not negotiable."
+   },
+   {
+    "field": "whySwitch",
+    "written": "growth",
+    "verdict": "not_in_transcript",
+    "note": "Reason for switching never discussed."
+   },
+   {
+    "field": "whyThisOpportunity",
+    "written": "good company",
+    "verdict": "not_in_transcript",
+    "note": "Interest in this opportunity never discussed."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "30",
+    "verdict": "supported",
+    "note": "Candidate said 30 fixed."
+   },
+   {
+    "field": "ctcVariable",
+    "written": "2",
+    "verdict": "supported",
+    "note": "Candidate said 2 variable."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "36 LPA",
+    "verdict": "contradicted",
+    "note": "Candidate said expecting 42."
+   },
+   {
+    "field": "offers",
+    "written": "No",
+    "verdict": "not_in_transcript",
+    "note": "Other offers never discussed."
+   },
+   {
+    "field": "seenCompanyPage",
+    "written": "Yes",
+    "verdict": "not_in_transcript",
+    "note": "Company page never mentioned."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Bangalore",
+    "verdict": "contradicted",
+    "note": "Candidate said Hyderabad."
+   },
+   {
+    "field": "jobSearchStatus",
+    "written": "Actively looking",
+    "verdict": "not_in_transcript",
+    "note": "Job search status never discussed."
+   }
+  ]
+ },
+ "Sneha Pillai": {
+  "checkedAt": "2026-12-13T12:14:52.559Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Swiftpay",
+    "verdict": "supported",
+    "note": "Candidate said Swiftpay."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "60 days",
+    "verdict": "supported",
+    "note": "Candidate said sixty days."
+   },
+   {
+    "field": "whySwitch",
+    "written": "better role",
+    "verdict": "not_in_transcript",
+    "note": "Reason for switching never discussed."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "28",
+    "verdict": "supported",
+    "note": "Candidate said 28 fixed."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "40 LPA",
+    "verdict": "supported",
+    "note": "Candidate said around 40."
+   },
+   {
+    "field": "offers",
+    "written": "No",
+    "verdict": "contradicted",
+    "note": "Candidate has one offer at 38, deciding this week."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Bangalore",
+    "verdict": "not_in_transcript",
+    "note": "Location never discussed."
+   }
+  ]
+ },
+ "Manish Gupta": {
+  "checkedAt": "2026-12-13T12:14:59.241Z",
+  "items": [
+   {
+    "field": "currentCompany",
+    "written": "Coinbridge",
+    "verdict": "supported",
+    "note": "Candidate said Coinbridge."
+   },
+   {
+    "field": "noticePeriod",
+    "written": "30 days",
+    "verdict": "supported",
+    "note": "Candidate said thirty days."
+   },
+   {
+    "field": "npNegotiable",
+    "written": "No",
+    "verdict": "supported",
+    "note": "Candidate said No."
+   },
+   {
+    "field": "whySwitch",
+    "written": "bigger scope",
+    "verdict": "supported",
+    "note": "Candidate said wants a bigger scope."
+   },
+   {
+    "field": "whyThisOpportunity",
+    "written": "liked JD",
+    "verdict": "not_in_transcript",
+    "note": "Never asked or discussed."
+   },
+   {
+    "field": "ctcFixed",
+    "written": "34",
+    "verdict": "supported",
+    "note": "Candidate said 34 fixed."
+   },
+   {
+    "field": "ctcVariable",
+    "written": "4",
+    "verdict": "supported",
+    "note": "Candidate said 4 variable."
+   },
+   {
+    "field": "expectedCtc",
+    "written": "45 LPA",
+    "verdict": "supported",
+    "note": "Candidate said 45."
+   },
+   {
+    "field": "offers",
+    "written": "No",
+    "verdict": "not_in_transcript",
+    "note": "Offers were never discussed."
+   },
+   {
+    "field": "seenCompanyPage",
+    "written": "Yes",
+    "verdict": "not_in_transcript",
+    "note": "Company page never discussed."
+   },
+   {
+    "field": "currentLocation",
+    "written": "Bangalore",
+    "verdict": "supported",
+    "note": "Candidate said Bangalore."
+   },
+   {
+    "field": "jobSearchStatus",
+    "written": "Actively looking",
+    "verdict": "contradicted",
+    "note": "Candidate said passively looking, not actively."
+   }
+  ]
+ }
+}

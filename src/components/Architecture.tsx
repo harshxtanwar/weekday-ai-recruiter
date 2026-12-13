@@ -20,7 +20,7 @@ const OUTPUTS: Box[] = [
   { x: 860, y: 40, w: 220, h: 58, title: "Candidate dashboard", icon: "database", tone: "data", sub: "write-up + structured fields" },
   { x: 860, y: 112, w: 220, h: 58, title: "Airtable", icon: "database", tone: "data", sub: "status · caller notes" },
   { x: 860, y: 184, w: 220, h: 58, title: "Recruiter UI", icon: "browser", tone: "client", sub: "queue · co-pilot · copy", built: true },
-  { x: 860, y: 256, w: 220, h: 58, title: "Account manager queue", icon: "user", tone: "client", sub: "fit-ranked summaries" },
+  { x: 860, y: 256, w: 220, h: 58, title: "AM queue", icon: "user", tone: "client", sub: "fit-ranked summaries" },
   { x: 860, y: 328, w: 220, h: 58, title: "WhatsApp (WATI)", icon: "chat", tone: "ext", sub: "nudges, resume requests" },
 ];
 

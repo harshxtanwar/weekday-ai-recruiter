@@ -12,16 +12,18 @@ writes the summary and status, attaches resumes that arrive by email, and lets a
 
 ## Contents
 1. [Try it](#try-it)
-2. [High-level design](#high-level-design)
-3. [Low-level design](#low-level-design)
-4. [Data model](#data-model)
-5. [One call, step by step](#one-call-step-by-step)
-6. [API](#api)
-7. [AI: prompts, guardrails, cost](#ai-prompts-guardrails-cost)
-8. [Run locally](#run-locally)
-9. [Project layout](#project-layout)
-10. [Decisions and trade-offs](#decisions-and-trade-offs)
-11. [Next 2 weeks](#next-2-weeks)
+2. [The story in one page](#the-story-in-one-page)
+3. [High-level design](#high-level-design)
+4. [Low-level design](#low-level-design)
+5. [Data model](#data-model)
+6. [One call, step by step](#one-call-step-by-step)
+7. [API](#api)
+8. [AI: prompts, guardrails, cost](#ai-prompts-guardrails-cost)
+9. [Run locally](#run-locally)
+10. [Project layout](#project-layout)
+11. [Decisions and trade-offs](#decisions-and-trade-offs)
+12. [Next 2 weeks](#next-2-weeks)
+13. [Target architecture](#target-architecture)
 
 ---
 
@@ -41,173 +43,114 @@ Before a demo: `npm run demo:reset` (data is stamped "today"; the demo call runs
 
 ---
 
-## High-level design
+---
 
-```mermaid
-flowchart LR
-  subgraph Browser["Caller's browser"]
-    UI["Queue · call screen · admin<br/>React (Next.js)"]
-    STT["Speech → text<br/>Web Speech API"]
-    REC["Call recording<br/>MediaRecorder"]
-  end
-  Mail["Email inbox<br/>inbound webhook"]
+## The story in one page
 
-  subgraph App["Screenpilot app · Next.js on Vercel"]
-    Pages["Screens<br/>/app · /app/c/[id] · /app/admin"]
-    API["API routes<br/>/api/candidates/:id/*"]
-    SVC["Services + rules<br/>CandidateService · ScreeningAI<br/>ResumeAgent · MetricsService · domain/"]
-  end
+The same diagrams as the [How it's built](https://weekday-ai-recruiter.vercel.app/doc) page, with more detail for developers.
 
-  PG[("Neon Postgres<br/>5 tables")]
-  Blob[("Vercel Blob (private)<br/>resume PDFs, call audio")]
-  Claude["Claude API<br/>claude-sonnet-5-5"]
+### 1. How screening works today
 
-  UI -->|opens| Pages
-  UI -->|clicks, transcript, audio| API
-  Mail -->|POST /api/inbound/email| API
-  API --> SVC
-  Pages -->|read| PG
-  SVC -->|SQL| PG
-  SVC -->|files| Blob
-  SVC -->|prompts, JSON schema| Claude
-```
+![How screening works today](docs/img/01-flow-today.png)
 
-- Speech-to-text and recording run in the browser, so they cost nothing.
-- One stateless app is enough at ~500 calls a day; the layers inside are separate, so any of them can be split out later.
-- Every Claude call goes through one class and is logged with tokens, cost and latency.
+A client shares a role; Weekday finds candidates in its own database, reaches out by email and WhatsApp, and a caller phones everyone who replies "interested". The amber steps are manual. Observed across 8 live screens during the work trial: the call itself is ~7 minutes, but prep and write-up add ~5 minutes per candidate, and resumes have to be chased by hand.
+
+### 2. Problems
+
+![Problems](docs/img/02-problems.png)
+
+### 3. Solution: where Screenpilot plugs in
+
+![Solution](docs/img/03-flow-solution.png)
+
+![What changes in steps 4-6](docs/img/03b-solution-steps.png)
+
+Screenpilot takes over steps 4-6. The caller still makes the call (candidates ask questions back, and key answers come out in follow-ups), but everything around the call is automated.
+
+### 4. Automations
+
+![Automations](docs/img/04-automations.png)
+
+| Automation | Trigger | Code |
+|---|---|---|
+| Resume agent | Every reply (email webhook) + a sweep over every "Resume follow up" profile | `ResumeAgent.handle()`, `ResumeAgent.sweep()` |
+| Call script | Caller clicks *Write the call script* (or *Add & prep the call*) | `CandidateService.prep()` → `ScreeningAI.prep()` |
+| IC fill | The call ends (after the browser delivers the last words) | `CandidateService.extract()` → `ScreeningAI.extract()` → `evidence.mergeExtracted()` |
+| Wrap-up | Caller clicks *Wrap up the call* | `CandidateService.summarize()` → `sopStatus()` |
+| QA check | Admin clicks *Check against the call* | `CandidateService.audit()` → `ScreeningAI.audit()` |
+
+### 5. AI cost per candidate
+
+![AI cost](docs/img/05-ai-cost.png)
+
+Measured from the `ai_calls` table on a demo call. AI never runs during the call; it runs three times per candidate. The first version refreshed answers every 20 seconds on a larger model (₹24 on a 2-minute call). Haiku 5.5 was tested side by side and rejected: it missed an "offer in hand" on a real call.
+
+### 6. Impact
+
+![Impact](docs/img/06-impact.png)
+
+From the team: 40 candidates per caller a day, from 50-60 dials, 5-7 callers, caller pay ₹10-25k + ₹5-10k bonus a month. Freeing ~4 minutes per candidate takes a caller from 40 to ~55 a day: 5 callers cover what 7 do today. Admins and account managers see each caller's progress, conversion and data quality live.
 
 ---
+
+## High-level design
+
+![High-level design](docs/img/07-hld.png)
+
+**How to read it, left to right.**
+
+1. **Caller's browser.** The React UI (queue, call screen, admin). Speech-to-text uses the browser's Web Speech API and the call is recorded with MediaRecorder, so neither costs anything or needs a server.
+2. **Email inbox.** Candidate replies arrive as a JSON webhook (`POST /api/inbound/email`, Postmark format, guarded by `INBOUND_SECRET`).
+3. **Screenpilot app (one Next.js app on Vercel).**
+   - *Screens* are server-rendered pages that read straight from Postgres.
+   - *API routes* receive every click, transcript, audio upload and email, and hand each one to a single service method.
+   - *Services + rules* hold all the logic. The AI agents (call script, IC fill, summary, QA, resume agent) live here, alongside plain-code rules for hike %, status and the write-up.
+4. **Database.** Neon Postgres, 5 tables (see Data model).
+5. **File storage.** A private Vercel Blob store for resume PDFs and call audio. Rows keep only the path; files are streamed through the API with HTTP range support, so recordings seek properly.
+6. **Claude.** `claude-sonnet-5-5` through the Anthropic SDK, with JSON output validated against a Zod schema. Every call is logged with tokens, cost and latency.
+
+**Why one app and not microservices:** ~500 calls a day is small. The layers inside are separated by interfaces (see LLD), so any part can move out later without a rewrite.
 
 ## Low-level design
 
-```mermaid
-flowchart TB
-  R["API routes<br/>app/api/**/route.ts<br/>parse → one service call → JSON"]
-  subgraph Services
-    CS["CandidateService<br/>create · prep · extract · summarize · audit · setStatus"]
-    AI["ScreeningAI<br/>only class that calls Claude"]
-    RA["ResumeAgent<br/>parse · handle · sweep"]
-    MS["MetricsService<br/>forCaller · team"]
-  end
-  D["domain/ (pure, unit tested)<br/>ic.ts: write-up, hike %, sopStatus, amSummary<br/>evidence.ts: quote check, merge<br/>talk-track.ts: script progress"]
-  subgraph Repositories
-    CR["CandidateRepository"]
-    JR["JobRepository"]
-    EL["EventLog"]
-    RR["RecordingRepository"]
-    AU["AiUsageRepository"]
-    FS["FileStore"]
-  end
-  R --> CS & RA & MS
-  CS --> AI & D & CR & JR & EL & RR & FS
-  AI --> AU & FS
-  RA --> CR & EL & FS & D
-  MS --> CR & EL & AU
-```
+![Low-level design](docs/img/08-lld.png)
 
-| Layer | Rule |
-|---|---|
-| Routes (`src/app/api`) | No logic. Parse input, call one service method, map errors in `server/http.ts`. |
-| Services (`src/server/services`) | The use cases. Depend on repositories and `ScreeningAI` through constructor injection. |
-| `ScreeningAI` | The only code that talks to Claude: builds prompts, validates the JSON against a Zod schema, logs usage. Change the model in one line. |
-| Repositories (`src/server/repositories`) | The only code that writes SQL. |
-| Domain (`src/domain`) | Pure functions, no I/O: IC template, hike %, SOP status, account-manager summary, quote check. Unit tested. |
-| `server/container.ts` | Composition root: every class is created and wired once. |
+**Layers, top to bottom.**
 
-**What happens when…**
+| Layer | Files | Rule |
+|---|---|---|
+| Routes | `src/app/api/**/route.ts` | No logic. Parse input, call one service method, return JSON. Errors are mapped once in `server/http.ts` (not found → 404, Anthropic rate limit → 429, etc.). |
+| Services | `src/server/services/*` | The use cases. `CandidateService` runs each step of a screen; `ResumeAgent` handles resumes; `MetricsService` defines every number on the queue and admin pages. |
+| `ScreeningAI` | `src/server/services/ScreeningAI.ts` | The only class that calls Claude. Builds prompts, attaches the resume PDF as a document, validates output with Zod, logs usage to `AiUsageRepository`. The model is set per step in one place. |
+| Rules | `src/domain/*` | Pure functions, unit tested: the team's write-up template, hike % (CTC = fixed + variable), required questions, `sopStatus()`, `amSummary()`, quote check and merge (`evidence.ts`). |
+| Repositories | `src/server/repositories/*` | The only code that writes SQL: candidates, jobs, events, recordings, AI usage. |
+| Storage | `src/server/storage/FileStore.ts` | Blob read/write and range responses. |
+| Wiring | `src/server/container.ts` | Composition root: every class is created once and injected. Swapping Postgres or the AI provider is a change in one file. |
 
-| Trigger | Path |
-|---|---|
-| Caller opens a candidate and clicks **Write the call script** | `POST /prep` → `CandidateService.prep()` → `ScreeningAI.prep()` (JD + resume PDF) → saved on the candidate |
-| The call ends | `POST /recordings` → `FileStore.save()`; `POST /extract` → `ScreeningAI.extract()` → `evidence.mergeExtracted()` (quote check, caller edits win) → saved |
-| Caller clicks **Wrap up the call** | `POST /summary` → `ScreeningAI.summarize()` → `sopStatus()` decides the status in code → `EventLog` |
-| A candidate emails a resume | `POST /api/inbound/email` → `ResumeAgent.handle()` → newest PDF only → `FileStore.save()` → status moves on if the IC is complete |
-| Scheduled sweep | `POST /api/agents/resume-sweep` → `ResumeAgent.sweep()` over every "Resume follow up" candidate |
-
----
+The bottom row of the diagram traces four real triggers through the layers.
 
 ## Data model
 
-```mermaid
-erDiagram
-  jobs ||--o{ candidates : "job_id"
-  candidates ||--o{ recordings : "candidate_id"
-  candidates ||--o{ events : "candidate_id"
-  candidates ||--o{ ai_calls : "candidate_id"
-  jobs {
-    serial id PK
-    text company
-    text role
-    text location
-    text jd
-    jsonb extra_questions
-  }
-  candidates {
-    serial id PK
-    int job_id FK
-    text caller
-    text name
-    text status "1 of 9 SOP statuses"
-    text resume_path "Blob path"
-    jsonb prep "call script"
-    text transcript
-    jsonb answers "value + quote + source"
-    jsonb summary "fit, flags, next step"
-    jsonb audit "admin QA"
-  }
-  recordings {
-    serial id PK
-    int candidate_id FK
-    text path "Blob path"
-    int duration_sec
-  }
-  events {
-    serial id PK
-    int candidate_id FK
-    text type "call_started, status, resume, wrapup"
-    text detail
-    timestamptz created_at
-  }
-  ai_calls {
-    serial id PK
-    int candidate_id FK
-    text step "prep, extract, summary, audit"
-    text model
-    int input_tokens
-    int output_tokens
-    numeric cost_usd
-  }
-```
+![Data model](docs/img/09-data-model.png)
 
-- Answers are JSON because every client adds its own questions. Each answer is `{ value, evidence, source }`: the quote it came from, and whether the AI or the caller wrote it.
-- `events` drives the timeline and every daily metric (dials, conversion, wrap-up time).
-- `ai_calls` gives cost per candidate and, joined to `candidates.caller`, cost per caller.
-- Files live in private Blob; rows store only the path. Files are served through the API with HTTP range support.
+Read it from left to right: **one job → many candidates → many recordings, events and AI calls**.
 
----
+- `jobs`: one row per client role, with the JD and the client's extra screening questions (`jsonb`).
+- `candidates`: everything about one screen. `job_id` links to the role; `caller` says whose queue it is in. The call script (`prep`), `transcript`, `answers`, `summary` and admin `audit` are stored on the row. `answers` is JSON because every client adds its own questions; each answer is `{ value, evidence, source }`: the value, the exact quote from the call, and whether the AI or the caller wrote it.
+- `recordings`: one row per call recording; the audio itself is in Blob.
+- `events`: every action (call started/ended, status change, resume received, wrap-up seconds). The timeline and all daily metrics are queries over this table.
+- `ai_calls`: tokens, cost and latency of every Claude request. Cost per caller = `ai_calls` joined to `candidates` on `candidate_id`, grouped by `caller`.
+
+Indexes: `candidates(caller, status)`, `candidates(lower(email))` for the resume agent's sender match, `events(candidate_id, created_at)`.
 
 ## One call, step by step
 
-```mermaid
-sequenceDiagram
-  participant B as Caller's browser
-  participant A as Screenpilot API
-  participant C as Claude
-  participant S as Postgres / Blob
-  B->>A: POST /prep
-  A->>C: JD + resume → call script
-  A->>S: save script
-  Note over B: During the call: speech → text and recording in the browser. No AI.
-  B->>A: End call: POST /recordings, POST /extract
-  A->>S: audio → Blob, recordings row
-  A->>C: whole transcript → answers with quotes (JSON)
-  A->>A: code: is each quote in the transcript? caller edits win
-  A-->>B: IC sheet filled; caller checks and edits
-  B->>A: Wrap up: POST /summary
-  A->>C: resume + JD + answers → fit, flags, next step
-  A->>A: status set by sopStatus() in code
-  A->>S: save summary, log event
-```
+![One call, step by step](docs/img/10-call-sequence.png)
+
+1. **Before the call.** `POST /prep`: Claude reads the JD and the resume PDF and returns a snapshot, career gaps with dates, client questions and a numbered talk track. Saved on the candidate.
+2. **During the call.** No AI. The browser transcribes and records; the caller ticks off script steps ("Say next" → *Done*).
+3. **Call ends.** The recording is uploaded (`POST /recordings`). Once the browser delivers the final words, `POST /extract` sends the whole transcript; Claude returns each answer with the verbatim quote it came from. Code checks every quote is really in the transcript (else it is flagged "unverified") and never overwrites what the caller typed. The caller checks the sheet.
+4. **Wrap-up.** `POST /summary`: fit score against the JD, green and red flags, next step. The status is decided by `sopStatus()` in code, not by the model; an event is logged for the metrics.
 
 ---
 
@@ -317,3 +260,15 @@ scripts/             schema, seed, real data, demo audio
 3. Follow-up agent on WhatsApp (WATI templates): asks for a call slot and chases resumes.
 4. Eval set from audited calls; retest cheaper models against it.
 5. Login and roles; PII redaction in transcripts.
+
+## Target architecture
+
+![Target architecture](docs/img/11-target-architecture.png)
+
+1. **Triggers** start work: a candidate reply, an assignment, a click-to-call, a schedule.
+2. **Queue**: each trigger becomes an event on a durable queue, so nothing is lost if a step fails and retries are safe (idempotent).
+3. **Agents**: one Claude agent per job, each with its own checks. Filled boxes exist in the prototype; dashed ones are next.
+4. **Sync layer** writes each result once to every system of record, so no one types the same data twice.
+5. **Systems of record** are where the team already works: the candidate dashboard, Airtable, WhatsApp (WATI), the AM queue.
+
+Guardrails across all of it: quote-or-nothing answers, caller edits win, rules in code, 5% of calls QA-checked daily.

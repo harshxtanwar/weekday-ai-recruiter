@@ -2,7 +2,7 @@
 
 import { AiCostTable } from "@/components/AiCost";
 import { FitBadge, StatusChip } from "@/components/StatusChip";
-import { IC_QUESTIONS, requiredKeys } from "@/domain/ic";
+import { IC_QUESTIONS, requiredKeys, shortLabel } from "@/domain/ic";
 import type { ScreenState } from "../useScreen";
 import { Panel, Thinking, fmtDur, fmtTime } from "./ui";
 
@@ -46,7 +46,9 @@ export function WrapUp({ s }: { s: ScreenState }) {
                 {sum.suggestedStatus !== s.c.status && <button onClick={() => s.setStatus(sum.suggestedStatus!)} className="btn-ghost py-1 text-xs">Apply</button>}
               </>
             ) : (
-              <span className="text-xs text-amber-700">Collect the missing answers first, or schedule a call back</span>
+              <span className="text-xs text-amber-700">
+                {s.c.status === "Completed all info" ? `Marked complete by the caller with ${missing.length + missingExtras.length} answer(s) missing` : "IC incomplete: call back for the missing answers (status: Call scheduled for later)"}
+              </span>
             )}
           </div>
         </div>
@@ -70,7 +72,7 @@ export function History({ s }: { s: ScreenState }) {
   return (
     <Panel title="Recordings & activity">
       {s.c.recordings.length === 0 ? (
-        <p className="text-sm text-muted">No recordings yet.</p>
+        <p className="text-sm text-muted">{s.callStarted ? "No recording for this call (the transcript was added directly)." : "No recordings yet."}</p>
       ) : (
         <ul className="space-y-3">
           {s.c.recordings.map((r) => (
@@ -103,7 +105,7 @@ export function History({ s }: { s: ScreenState }) {
 /** Admin only: check the caller's written answers against what was actually said. */
 export function QaPanel({ s }: { s: ScreenState }) {
   const a = s.c.audit;
-  const label = (k: string) => IC_QUESTIONS.find((q) => q.key === k)?.label.split("?")[0] ?? k;
+  const label = shortLabel;
   return (
     <Panel title="QA check (admin)" right={<button onClick={s.audit} disabled={!!s.busy || !s.c.transcript} className="btn-ghost py-1.5">{s.busy === "audit" ? "Checking…" : a ? "Re-check" : "Check answers vs call"}</button>}>
       {!s.c.transcript && <p className="text-sm text-muted">No call transcript yet.</p>}

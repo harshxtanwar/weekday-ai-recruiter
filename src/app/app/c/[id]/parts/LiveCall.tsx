@@ -10,7 +10,7 @@ export function LiveCall({ s }: { s: ScreenState }) {
   const p = s.c.prep;
   const steps = p?.talkTrack ?? [];
   const states = p ? trackProgress(p, s.answers, s.c.job.extra_questions).map((st, i) => (s.ticked.includes(i) ? "done" : st)) : [];
-  const idx = p && s.callStarted ? currentStep(states) : -1;
+  const idx = p && live ? currentStep(states) : -1;
   const next = idx >= 0 && states[idx] !== "done" ? steps[idx] : null;
 
   return (
@@ -20,7 +20,7 @@ export function LiveCall({ s }: { s: ScreenState }) {
     >
       <div className="flex flex-wrap items-center gap-2">
         {!s.listening ? (
-          <button onClick={s.startCall} disabled={s.demoRunning} className="btn-primary">Start call</button>
+          <button onClick={s.startCall} disabled={s.demoRunning || s.micWaiting} className="btn-primary">{s.micWaiting ? "Allow the microphone…" : s.callStarted ? "Call again" : "Start call"}</button>
         ) : (
           <button onClick={s.endCall} className="btn bg-red-600 text-white hover:bg-red-700">End call</button>
         )}
@@ -54,7 +54,7 @@ export function LiveCall({ s }: { s: ScreenState }) {
         placeholder="Start the call with the phone on speaker. The transcript appears here. When the call ends, the IC sheet is filled from the whole call for you to check. You can also paste a transcript."
         className="input mt-3 min-h-[420px] flex-1 resize-none font-mono text-[12px] leading-relaxed"
       />
-      <button onClick={s.extract} disabled={!s.transcript.trim() || !!s.busy} className="btn-ghost mt-2">{s.busy === "extract" ? "Reading the call…" : "Fill IC sheet from transcript"}</button>
+      <button onClick={() => s.extract(true)} disabled={!s.transcript.trim() || !!s.busy || live} className="btn-ghost mt-2">{s.busy === "extract" ? "Reading the call…" : "Fill IC sheet from transcript"}</button>
     </Panel>
   );
 }

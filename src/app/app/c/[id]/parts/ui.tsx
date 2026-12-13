@@ -1,7 +1,7 @@
 export function Panel({ title, right, children, className = "" }: { title: string; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`card flex flex-col p-4 ${className}`}>
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
+    <section className={`card flex min-w-0 flex-col p-4 ${className}`}>
+      <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{title}</h2>
         {right}
       </div>

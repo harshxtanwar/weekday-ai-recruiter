@@ -1,8 +1,9 @@
-import { IC_QUESTIONS, evidenceCoverage, icCompleteness, requiredKeys } from "@/domain/ic";
+import { IC_QUESTIONS, evidenceCoverage, icCompleteness, requiredKeys, shortLabel } from "@/domain/ic";
 import { sql } from "../db";
 import type { CandidateRow } from "../repositories/models";
 
-export const DAILY_DIAL_TARGET = 40;
+/** 40 candidates a day takes 50-60 dials (team numbers, Dec 2026). */
+export const DAILY_DIAL_TARGET = 50;
 export const CONVERSION_TARGET = 80;
 
 export type CallerDay = {
@@ -48,7 +49,7 @@ export class MetricsService {
     for (const r of converted) {
       for (const k of requiredKeys(r.answers ?? {})) {
         if (!r.answers?.[k]?.value) {
-          const label = IC_QUESTIONS.find((q) => q.key === k)!.label.split("?")[0];
+          const label = shortLabel(k);
           missed.set(label, (missed.get(label) ?? 0) + 1);
         }
       }

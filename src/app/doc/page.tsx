@@ -13,7 +13,7 @@ const TOC: [string, string][] = [
   ["automations", "Automations"],
   ["cost", "AI cost"],
   ["impact", "Impact"],
-  ["tracking", "Metrics"],
+  ["tracking", "Tracking & metrics"],
   ["design", "System design"],
   ["risks", "Risks"],
   ["next", "Next 2 weeks"],
@@ -67,7 +67,7 @@ const AUTOMATIONS: { icon: IconName; name: string; when: string; does: string }[
 const RISKS: { risk: string; now: string; next: string }[] = [
   { risk: "Made-up answers", now: "Every answer needs a quote from the call; code checks it.", next: "Block “Completed” while any answer is unchecked." },
   { risk: "Bias", now: "Fit scored only on the JD's must-haves; comms rating stays human.", next: "Monthly audit of scores by college and city." },
-  { risk: "AI cost", now: "3 Claude calls per candidate, each one metered.", next: "Alert when a candidate costs over ₹8." },
+  { risk: "AI cost", now: "3 Claude calls per candidate (a 4th for admin QA), each one metered.", next: "Alert when a candidate costs over ₹8." },
   { risk: "Careless callers", now: "Admin sees each caller's match rate and contradictions.", next: "Auto-check 5% of calls daily." },
 ];
 
@@ -85,6 +85,13 @@ export default function Doc() {
       </aside>
 
       <article className="min-w-0">
+        <nav className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1 text-sm lg:hidden">
+          {TOC.map(([id, t], i) => (
+            <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-muted">
+              <span className="mr-1 font-mono text-[11px] text-gold">{String(i + 1).padStart(2, "0")}</span>{t}
+            </a>
+          ))}
+        </nav>
         <p className="label">PRD + system design</p>
         <h1 className="mt-2 text-5xl font-semibold tracking-tight">Screenpilot</h1>
         <p className="mt-3 text-xl text-muted">An AI co-pilot for Weekday&apos;s recruiter phone screens.</p>
@@ -108,6 +115,32 @@ export default function Doc() {
 
         <Sec id="solution" n={3} title="Solution" lead="Screenpilot takes over from “interested” to the write-up. The caller still makes the call: candidates ask questions back, and a person handles that better.">
           <StoryFlow mode="pilot" />
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {([
+              ["4", "Candidate says “interested”", [
+                "The resume agent reads the reply and attaches the latest resume after checks: a PDF, from the right sender, newer than the one on file.",
+                "Drive or Dropbox links are logged for the caller, never trusted blindly.",
+                "No chasing resumes by hand.",
+              ]],
+              ["5", "Phone screen", [
+                "Before: a call script from the JD and resume, covering the 15 IC questions, the client's questions and career gaps with dates.",
+                "During: the call is recorded and transcribed in the browser. The caller follows the script and only talks.",
+                "After: the AI agent reads the whole call and fills the IC sheet on the caller's behalf, each answer with the quote it came from.",
+              ]],
+              ["6", "Write-up and review", [
+                "The write-up is generated in the team's template, with fit score, flags and a status set by the SOP rule.",
+                "The caller checks and corrects the sheet. The account manager reads a 5-line summary.",
+                "The recording is saved. An admin can check any call against it.",
+              ]],
+            ] as [string, string, string[]][]).map(([n, t, pts]) => (
+              <div key={n} className="card p-6">
+                <div className="flex items-center gap-2"><span className="font-mono text-sm text-gold">{n}</span><span className="text-lg font-semibold">{t}</span></div>
+                <ul className="mt-3 space-y-2 text-neutral-700">
+                  {pts.map((x) => <li key={x} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
         </Sec>
 
         <Sec id="automations" n={4} title="Automations">
@@ -146,18 +179,18 @@ export default function Doc() {
           </div>
         </Sec>
 
-        <Sec id="impact" n={6} title="Impact" lead="Today each caller covers 40 candidates a day, from 50-60 dials, in a 10-hour day. The team has 5-7 callers.">
+        <Sec id="impact" n={6} title="Impact" lead="Today each caller covers 40 candidates a day, from 50-60 dials, in a 10-hour day. With 7 callers (the top of the team's 5-7), that is 280 candidates a day.">
           <div className="card space-y-5 p-6">
             {[
               { label: "Today", admin: 5, total: 15, per: 40, adminText: "Prep + write-up · 5 min" },
-              { label: "With Screenpilot", admin: 1, total: 11, per: 55, adminText: "1" },
+              { label: "With Screenpilot", admin: 1, total: 11, per: 55, adminText: "1 min" },
             ].map((r) => (
               <div key={r.label}>
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-lg font-medium">{r.label}</span>
                   <span className="text-muted">{r.total} min per candidate → <b className="text-ink">{r.per} candidates a day</b></span>
                 </div>
-                <div className="flex h-9 overflow-hidden rounded-md text-sm font-medium text-white" style={{ width: `${(r.total / 15) * 100}%` }}>
+                <div className="flex h-9 overflow-hidden whitespace-nowrap rounded-md text-xs font-medium text-white sm:text-sm" style={{ width: `${(r.total / 15) * 100}%` }}>
                   <div className="grid place-items-center bg-ink" style={{ width: `${(7 / r.total) * 100}%` }}>Call · 7 min</div>
                   <div className="grid place-items-center bg-neutral-400" style={{ width: `${(3 / r.total) * 100}%` }}>Unanswered · 3 min</div>
                   <div className="grid place-items-center bg-amber-500" style={{ width: `${(r.admin / r.total) * 100}%` }}>{r.adminText}</div>
@@ -174,19 +207,32 @@ export default function Doc() {
           <div className="mt-5">
             <Tiles cols="sm:grid-cols-3">
               <Tile value="+37%" label="candidates per caller" note="40 → 55 a day" accent />
-              <Tile value="7 → 5" label="callers for today's 280 a day" note="or the same 7 cover 385 a day" />
-              <Tile value="₹1.75L → ₹1.56L" label="team cost a month" note="5 × ₹25k pay + ₹31k AI (₹5 × 6,160 candidates)" />
+              <Tile value="7 → 5" label="callers for about the same volume" note="5 × 55 = 275 a day; or the same 7 cover 385" />
+              <Tile value="₹1.75L → ₹1.56L" label="team cost a month" note="5 × ₹25k pay + ₹31k AI (₹5.2 × 6,050 candidates)" />
             </Tiles>
           </div>
           <p className="mt-4 text-muted">Next lever: a WhatsApp agent asks each candidate for a call slot first, cutting the 10-20 dials a day that don&apos;t connect.</p>
 
+        </Sec>
+
+        <Sec id="tracking" n={7} title="Tracking & metrics" lead="Targets for a 2-caller pilot. The admin view tracks them per caller, live.">
+          <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
+            <Tile value="55" label="Candidates per caller a day" note="today: 40" />
+            <Tile value="< 60 s" label="Hang-up to status set" />
+            <Tile value="≥ 80%" label="Conversion" note="all info collected ÷ assigned" />
+            <Tile value="≥ 90%" label="Answers match the call" />
+            <Tile value="0" label="QA contradictions" />
+            <Tile value="~7 min" label="Average call" />
+            <Tile value="≤ ₹6" label="AI cost per candidate" note="₹5.2 measured" />
+            <Tile value="₹28 → ₹26" label="Cost per candidate" note="caller pay + AI" />
+          </Tiles>
           <h3 className="mt-10 text-xl font-semibold">Admins and AMs can see how callers work</h3>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {([
-              ["queue", "Daily progress", "Screens done vs the daily target, per caller."],
+              ["queue", "Daily progress", "Dials and candidates done vs target, per caller."],
               ["chart", "Conversion", "Candidates with every answer collected."],
               ["shield", "Honest data", "Answers that match the recording; contradictions."],
-              ["phone", "Any call", "Play the recording, read the transcript."],
+              ["phone", "Any call", "Read the transcript, play the recording, run the QA check."],
             ] as [IconName, string, string][]).map(([icon, t, d]) => (
               <div key={t} className="card p-5">
                 <IconTile name={icon} tone="client" size={34} />
@@ -195,19 +241,6 @@ export default function Doc() {
               </div>
             ))}
           </div>
-        </Sec>
-
-        <Sec id="tracking" n={7} title="Metrics" lead="Targets for a 2-caller pilot.">
-          <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
-            <Tile value="55" label="Candidates per caller a day" note="today: 40" />
-            <Tile value="< 60 s" label="Hang-up to status set" />
-            <Tile value="≥ 80%" label="Conversion" note="all info collected ÷ assigned" />
-            <Tile value="≥ 90%" label="Answers match the call" />
-            <Tile value="0" label="QA contradictions" />
-            <Tile value="~7 min" label="Average call" />
-            <Tile value="≤ ₹5" label="AI cost per candidate" />
-            <Tile value="₹28 → ₹26" label="Cost per candidate" note="caller pay + AI" />
-          </Tiles>
         </Sec>
 
         <Sec id="design" n={8} title="System design" lead="Numbered markers in each diagram match the notes underneath it.">
