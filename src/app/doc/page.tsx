@@ -14,6 +14,7 @@ const TOC: [string, string][] = [
   ["data", "Data model"],
   ["sequence", "Live call sequence"],
   ["risks", "Risks"],
+  ["cost", "Cost per candidate"],
   ["next", "Next 2 weeks & scale"],
 ];
 
@@ -169,13 +170,30 @@ export default function Doc() {
             rows={[
               ["Made-up answers", "Every answer needs a quote; code checks it; caller edits never overwritten; admin QA", "Block “Completed” while any answer is unverified"],
               ["Bias", "Fit scored only against the JD's stated must-haves; comms rating stays human", "Monthly audit of scores by college and location"],
-              ["Cost per call", "~$0.50 a call (est.): full transcript every 20 s on the top model", "Send only new lines, small model live → < ₹5 a call"],
+              ["Cost per call", "Every Claude call is metered (tokens, $, latency) per candidate. Measured: $0.28 for a 2-min demo call; ~$0.65 (₹55) projected for a 5-min call", "Small model for live fill + send only new lines → ~₹9; under ₹5 with a mid model for script/summary"],
               ["Bad data from ops", "Evidence %, contradictions and most-missed questions per caller", "Auto-QA 5% of calls daily"],
             ]}
           />
         </Sec>
 
-        <Sec id="next" n={10} title="Next 2 weeks, then scale">
+        <Sec id="cost" n={10} title="Cost per candidate (measured)" kicker="from the ai_calls table">
+          <Table
+            head={["Step", "When", "Calls", "Tokens in / out", "Cost"]}
+            rows={[
+              ["Call script", "Once, before the call", "1", "4.9k / 1.6k", "$0.052"],
+              ["Live IC fill", "Every 20 s while new speech arrives", "5", "17.2k / 4.8k", "$0.164"],
+              ["Summary", "Once, at wrap-up", "1", "7.2k / 0.7k", "$0.044"],
+              ["Admin QA", "Optional, per audited call", "1", "1.8k / 0.7k", "$0.021"],
+              ["Total", "2-min demo call, claude-opus-5-5 ($4 / $20 per M tokens)", "8", "31k / 7.8k", "$0.28 ≈ ₹24"],
+            ]}
+          />
+          <p className="mt-3 text-sm text-neutral-700">
+            Live fill dominates (59%) because it re-reads the whole transcript each refresh. A 5-minute call is ~15 refreshes → ~$0.65 (₹55),
+            above a caller&apos;s ~₹35 per call. Fix: small model for live fill (40× cheaper per token) and send only new lines.
+          </p>
+        </Sec>
+
+        <Sec id="next" n={11} title="Next 2 weeks, then scale">
           <Table
             head={["When", "Build"]}
             rows={[
