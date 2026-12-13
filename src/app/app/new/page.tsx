@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { listJobs } from "@/lib/db";
+import { repo } from "@/server/container";
 import NewScreenForm from "./NewScreenForm";
 
 export default function NewScreenPage() {
@@ -20,6 +20,6 @@ export default function NewScreenPage() {
 
 async function Form() {
   await connection();
-  const jobs = await listJobs();
+  const jobs = await repo.jobs.list();
   return <NewScreenForm jobs={jobs.map((j) => ({ id: j.id, label: `${j.company} - ${j.role}` }))} />;
 }

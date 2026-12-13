@@ -2,7 +2,7 @@
 
 Built for the Weekday founder's office work trial (Part 2: "Build an AI recruiter").
 
-- **Live:** https://weekday-ai-recruiter.vercel.app (app at `/app`, PRD at `/prd`, design at `/design`)
+- **Live:** https://weekday-ai-recruiter.vercel.app · app `/app` · admin view: flip the Admin toggle · PRD + design `/doc`
 - **Demo:** open *Arjun Rathore* → **▶ Play demo call** → **Wrap up the call**. Open *Rohan Kapoor* → **📧 Simulate candidate's email**.
 - Dummy data only. No real candidate data.
 
@@ -18,53 +18,34 @@ Built for the Weekday founder's office work trial (Part 2: "Build an AI recruite
 
 **Why a co-pilot and not a voice bot:** on real calls candidates asked questions back and key answers came from follow-ups. The slow part was the admin (4 tools, double entry, write-ups), not the talking.
 
-## Architecture
+## Read first
+**https://weekday-ai-recruiter.vercel.app/doc** is the PRD and system design on one page, in reading order:
+problem → where it fits → scope → metrics → HLD → LLD → data model → live call sequence → risks → next.
 
-One Next.js 16 app on Vercel (modular monolith). Every API route is a stateless serverless function.
+## Code layout
 
 ```
-Browser (queue, workspace, Web Speech STT, MediaRecorder)
-   │ HTTPS
-   ▼
-Next.js on Vercel
-   ├─ Pages (React Server Components) ── read Postgres directly
-   ├─ API routes (serverless) ────────── src/app/api/**
-   └─ lib/  ai.ts (Claude) · ic.ts (rules, no AI) · inbound.ts (resume agent) · db.ts · files.ts
-   │            │                 │
-   ▼            ▼                 ▼
-Neon Postgres  Vercel Blob       Claude API (claude-opus-5-5, structured JSON)
-(4 tables)     (private files)
-Email provider ── webhook ──► /api/inbound/email
+src/
+  domain/            pure logic, no I/O, unit tested
+    ic.ts            IC template, statuses, hike %, SOP rules, write-up renderer
+    evidence.ts      quote check + merge guardrails for AI answers
+    talk-track.ts    call-script progress
+  server/
+    container.ts     composition root: wires every class once
+    repositories/    CandidateRepository, JobRepository, EventLog, RecordingRepository (all SQL lives here)
+    services/        CandidateService (use cases), ScreeningAI (only Claude caller),
+                     ResumeAgent (email → resume), MetricsService (all metric definitions)
+    storage/         FileStore (private Vercel Blob)
+    http.ts          error → HTTP mapping
+  app/
+    api/**/route.ts  thin handlers: parse → one service call → JSON
+    app/             caller queue, candidate workspace (useScreen hook + parts/), admin view
+    doc/             PRD + design
+tests/               vitest: domain rules and guardrails
+scripts/             schema + seed (4 callers, 17 candidates), resume PDFs, demo call audio
 ```
 
-### Database
-
-| Table | Purpose | Key columns |
-|---|---|---|
-| `jobs` | one row per client role | company, role, location, jd, extra_questions (jsonb) |
-| `candidates` | one row per candidate × role | job_id, name, email, phone, resume_path/resume_text, status, prep (jsonb), transcript, answers (jsonb), summary (jsonb), prior_ic |
-| `recordings` | call audio | candidate_id, path (private Blob), duration_sec, source |
-| `events` | append-only audit log; timeline + metrics | candidate_id, type, detail, created_at |
-
-### API
-
-| Method | Path | Does |
-|---|---|---|
-| POST | `/api/candidates` | create candidate (+ job), store resume |
-| GET / PATCH | `/api/candidates/:id` | full record / update status, answers, transcript |
-| POST | `/api/candidates/:id/prep` | AI: JD × resume → opener, probes, role questions |
-| POST | `/api/candidates/:id/extract` | AI: transcript → IC answers with verbatim quotes |
-| POST | `/api/candidates/:id/summary` | AI: fit, flags, next step, status |
-| POST | `/api/candidates/:id/call` | call started / ended events |
-| POST | `/api/candidates/:id/recordings` | upload call audio |
-| GET | `/api/candidates/:id/resume` · `/api/recordings/:rid` | stream PDF / audio (range-enabled) |
-| POST | `/api/inbound/email?secret=` | email webhook → resume agent |
-
-### AI guardrails (in code)
-- Every extracted value must carry a verbatim quote; no quote → no value.
-- Quotes are checked against the transcript; misses are flagged "unverified".
-- Recruiter edits are never overwritten.
-- Hike %, CTC (fixed + variable), statuses and the write-up format are plain code, not the model.
+**Stack:** Next.js 16 on Vercel (serverless), Neon Postgres, private Vercel Blob, Claude API (`claude-opus-5-5`, structured JSON outputs).
 
 ## Run locally
 
@@ -73,6 +54,7 @@ npm install
 vercel env pull .env.local          # DATABASE_URL, BLOB_READ_WRITE_TOKEN, ANTHROPIC_API_KEY, INBOUND_SECRET
 node --env-file=.env.local scripts/setup-db.mjs --reset   # schema + dummy data + resume PDFs
 npm run dev
+npm test                         # 15 unit tests
 ```
 
 ## Next 2 weeks

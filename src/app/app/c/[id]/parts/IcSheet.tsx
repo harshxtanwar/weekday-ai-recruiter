@@ -1,0 +1,112 @@
+"use client";
+
+import { useState } from "react";
+import { IC_QUESTIONS, hikePercent, renderWriteUp, requiredKeys, type Answer } from "@/domain/ic";
+import type { ScreenState } from "../useScreen";
+import { Panel, Tabs } from "./ui";
+
+const SHORT: Partial<Record<string, string>> = {
+  ctcFixed: "CTC fixed (LPA)",
+  ctcVariable: "Variable / bonus (LPA)",
+  ctcEsops: "ESOPs / RSUs (yearly)",
+  locationNote: "Location / work-mode hesitation",
+  jobSearchStatus: "Actively or passively looking",
+};
+
+/**
+ * Right column. Two views of the SAME data:
+ *  - Sheet: the 15 IC questions filling live, editable;
+ *  - Paste: the same answers rendered in the team's exact dashboard template.
+ */
+export function IcSheet({ s, caller }: { s: ScreenState; caller: string }) {
+  const [tab, setTab] = useState<"sheet" | "paste">("sheet");
+  const [copied, setCopied] = useState(false);
+  const a = s.answers;
+  const required = new Set(requiredKeys(a));
+  const rows = IC_QUESTIONS.filter((q) => required.has(q.key) || a[q.key]?.value);
+  const filled = [...required].filter((k) => a[k]?.value).length;
+  const hike = hikePercent(a);
+  const hikeHigh = hike ? Math.max(...hike) > 30 : false;
+  const text = renderWriteUp({ date: new Date(), recruiter: caller, company: s.c.job.company, answers: a, resumeShared: s.c.resume_shared, extraQuestions: s.c.job.extra_questions });
+
+  return (
+    <Panel title="IC sheet" right={<Tabs value={tab} onChange={setTab} options={[["sheet", `Sheet · ${filled}/${required.size}`], ["paste", "Paste into dashboard"]]} />}>
+      {tab === "sheet" ? (
+        <>
+          <div className="h-1 overflow-hidden rounded-full bg-neutral-100">
+            <div className="h-full bg-gold transition-all" style={{ width: `${(filled / required.size) * 100}%` }} />
+          </div>
+          <ul className="mt-2 divide-y divide-line">
+            {rows.map((q) => (
+              <Row
+                key={q.key}
+                label={`${q.n === "-" ? "" : `${q.n.replace(/[abc]$/, "")}) `}${SHORT[q.key] ?? q.label.replace(/\s*-\s*$/, "")}`}
+                answer={a[q.key]}
+                missing={s.callStarted && required.has(q.key)}
+                onEdit={(v) => s.editAnswer(q.key, v)}
+                tag={q.key === "expectedCtc" && hike ? { text: `Hike ${hike[0] === hike[1] ? hike[0] : `${hike[0]}-${hike[1]}`}%`, bad: hikeHigh } : undefined}
+              />
+            ))}
+          </ul>
+          {s.extraQuestions.length > 0 && (
+            <>
+              <div className="mt-4 text-xs font-medium text-muted">Client & role questions</div>
+              <ul className="divide-y divide-line">
+                {s.extraQuestions.map((q) => <Row key={q} label={q} answer={a.extra?.[q]} missing={s.callStarted} onEdit={(v) => s.editExtra(q, v)} />)}
+              </ul>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="text-xs text-muted">Same answers, in the exact template the team pastes into the Weekday candidate dashboard.</p>
+          <pre className="mt-2 max-h-[600px] overflow-auto whitespace-pre-wrap rounded-lg bg-neutral-50 p-3 font-mono text-[11.5px] leading-relaxed">{text}</pre>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(text);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            }}
+            className="btn-primary mt-2"
+          >
+            {copied ? "Copied ✓" : "Copy"}
+          </button>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function Row({ label, answer, missing, onEdit, tag }: { label: string; answer?: Answer; missing: boolean; onEdit: (v: string) => void; tag?: { text: string; bad: boolean } }) {
+  const [editing, setEditing] = useState(false);
+  const filled = !!answer?.value;
+  const dot = filled ? (answer?.unverified ? "bg-amber-500" : "bg-emerald-500") : missing ? "bg-rose-500" : "bg-neutral-200";
+  return (
+    <li className="flex gap-2.5 py-2 text-sm">
+      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot}`} />
+      <div className="min-w-0 flex-1">
+        <div className="text-xs text-muted">{label}</div>
+        {editing ? (
+          <input
+            autoFocus
+            defaultValue={answer?.value ?? ""}
+            className="input mt-1 py-1"
+            onBlur={(e) => {
+              setEditing(false);
+              if (e.target.value !== (answer?.value ?? "")) onEdit(e.target.value);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+        ) : (
+          <button onClick={() => setEditing(true)} className="block w-full text-left" title="Click to edit">
+            {filled ? <span className="font-medium">{answer!.value}</span> : <span className="text-neutral-400">{missing ? "Not asked yet" : "—"}</span>}
+            {tag && <span className={`chip ml-2 ${tag.bad ? "bg-rose-50 text-rose-700 ring-rose-200" : "bg-neutral-50 text-neutral-600 ring-line"}`}>{tag.text}</span>}
+          </button>
+        )}
+        {filled && answer?.evidence && <div className="truncate text-[11px] text-muted" title={answer.evidence}>“{answer.evidence}”</div>}
+        {answer?.unverified && <div className="text-[11px] text-amber-700">Quote not found in transcript. Check it.</div>}
+        {answer?.source === "recruiter" && <div className="text-[11px] text-muted">Typed by caller</div>}
+      </div>
+    </li>
+  );
+}

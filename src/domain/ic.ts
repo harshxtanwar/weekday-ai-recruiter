@@ -99,6 +99,16 @@ export type Prep = {
   gaps: { issue: string; whyItMatters: string; question: string }[];
   roleQuestions: { question: string; why: string }[];
   opener: string;
+  /** The whole call as a natural script, in order. Each step lists the IC keys / extra questions it covers. */
+  talkTrack?: TalkStep[];
+};
+
+export type TalkStep = { say: string; covers: string[] };
+
+/** QA of a finished call: does each written answer match what was actually said? */
+export type Audit = {
+  checkedAt: string;
+  items: { field: string; written: string | null; verdict: "supported" | "contradicted" | "not_in_transcript"; note: string }[];
 };
 
 export type Summary = {
@@ -182,4 +192,33 @@ export function renderWriteUp(opts: {
     "--------------------------------------------------------",
   ];
   return lines.join("\n");
+}
+
+
+/* ---------------------------------------------------------- scoring ---- */
+
+/** Which IC fields are required for this candidate, given the answers so far (SOP rules). */
+export function requiredKeys(a: Answers): IcKey[] {
+  const hike = hikePercent(a);
+  const hikeHigh = hike ? Math.max(...hike) > 30 : false;
+  const negotiable = /^y/i.test(a.npNegotiable?.value ?? "");
+  return IC_QUESTIONS.filter((q) => {
+    if (q.key === "hikeReason") return hikeHigh;
+    if (q.key === "npNegotiableTo") return negotiable;
+    return q.recruiterOnly || !q.optional;
+  }).map((q) => q.key);
+}
+
+/** Share of required IC fields filled, 0-100. */
+export function icCompleteness(a: Answers | null | undefined): number {
+  const ans = a ?? {};
+  const req = requiredKeys(ans);
+  return Math.round((req.filter((k) => ans[k]?.value).length / req.length) * 100);
+}
+
+/** Share of filled answers that are backed by a transcript quote, 0-100. Typed-in answers have none. */
+export function evidenceCoverage(a: Answers | null | undefined): number | null {
+  const filled = IC_QUESTIONS.filter((q) => !q.recruiterOnly && a?.[q.key]?.value).map((q) => a![q.key]!);
+  if (!filled.length) return null;
+  return Math.round((filled.filter((x) => x.evidence && !x.unverified).length / filled.length) * 100);
 }

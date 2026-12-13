@@ -179,3 +179,123 @@ export function LiveCallSequence() {
     </svg>
   );
 }
+
+/* ------------------------------------------- 4. class diagram (LLD) --- */
+
+type Cls = { x: number; y: number; w: number; name: string; kind: string; methods: string[]; dark?: boolean };
+
+function ClassBox({ c }: { c: Cls }) {
+  const h = 34 + c.methods.length * 17 + 10;
+  return (
+    <g>
+      <rect x={c.x} y={c.y} width={c.w} height={h} rx={10} fill={c.dark ? INK : "#fff"} stroke={c.dark ? INK : "#d1d5db"} strokeWidth={1.2} />
+      <text x={c.x + 12} y={c.y + 20} fontSize={13} fontWeight={600} fill={c.dark ? "#fff" : INK}>{c.name}</text>
+      <text x={c.x + c.w - 12} y={c.y + 20} fontSize={10} fill={c.dark ? "#d1d5db" : MUTED} textAnchor="end">{c.kind}</text>
+      <line x1={c.x} y1={c.y + 30} x2={c.x + c.w} y2={c.y + 30} stroke={c.dark ? "#374151" : "#e5e7eb"} />
+      {c.methods.map((m, i) => (
+        <text key={m} x={c.x + 12} y={c.y + 47 + i * 17} fontSize={11} fontFamily="monospace" fill={c.dark ? "#e5e7eb" : "#374151"}>{m}</text>
+      ))}
+    </g>
+  );
+}
+
+export function ClassDiagram() {
+  const layer = (y: number, label: string) => (
+    <text x={14} y={y} fontSize={11} fontWeight={600} fill={MUTED} letterSpacing={1}>{label}</text>
+  );
+  const api: Cls = { x: 150, y: 20, w: 800, name: "app/api/**/route.ts", kind: "thin HTTP handlers", methods: ["parse request → call one service method → JSON (errors mapped in server/http.ts)"] };
+  const svc: Cls[] = [
+    { x: 150, y: 120, w: 250, name: "CandidateService", kind: "use cases", methods: ["create()  prep()  extract()", "summarize()  audit()", "setStatus()  callStarted/Ended()", "saveRecording()"] },
+    { x: 420, y: 120, w: 250, name: "ScreeningAI", kind: "only Claude caller", methods: ["prep(job, resume): Prep", "extract(…): Answers", "summarize(…): Summary", "audit(answers, transcript)"], dark: true },
+    { x: 690, y: 120, w: 260, name: "ResumeAgent · MetricsService", kind: "", methods: ["ResumeAgent.handle(email)", "ResumeAgent.parse(webhook)", "Metrics.forCaller(name)", "Metrics.team()"] },
+  ];
+  const repos: Cls[] = [
+    { x: 150, y: 270, w: 190, name: "CandidateRepository", kind: "", methods: ["list()  get()  create()", "setStatus/Answers/…()"] },
+    { x: 355, y: 270, w: 150, name: "JobRepository", kind: "", methods: ["list()  get()", "create()"] },
+    { x: 520, y: 270, w: 140, name: "EventLog", kind: "", methods: ["log()", "forCandidate()"] },
+    { x: 675, y: 270, w: 140, name: "RecordingRepo", kind: "", methods: ["create()", "forCandidate()"] },
+    { x: 830, y: 270, w: 120, name: "FileStore", kind: "", methods: ["save()  read()", "respond()"] },
+  ];
+  const domain: Cls = { x: 970, y: 120, w: 170, name: "domain/ (pure)", kind: "no I/O", methods: ["ic.ts: template,", " hikePercent, SOP rules", "evidence.ts: quote check", "talk-track.ts: progress", "→ unit tested"] };
+  return (
+    <svg viewBox="0 0 1160 420" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, domain">
+      <Arrows />
+      {layer(42, "HTTP")}
+      {layer(142, "SERVICES")}
+      {layer(292, "DATA")}
+      {layer(392, "INFRA")}
+      <ClassBox c={api} />
+      {svc.map((c) => <ClassBox key={c.name} c={c} />)}
+      {repos.map((c) => <ClassBox key={c.name} c={c} />)}
+      <ClassBox c={domain} />
+      <line x1={550} y1={71} x2={550} y2={118} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={275} y1={210} x2={275} y2={268} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={400} y1={170} x2={418} y2={170} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={820} y1={210} x2={820} y2={268} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={950} y1={175} x2={968} y2={175} stroke={LINE} strokeDasharray="4 3" markerEnd="url(#ah)" />
+      {[["Neon Postgres", 150, 470], ["Vercel Blob (private)", 640, 180], ["Claude API", 840, 110]].map(([t, x, w]) => (
+        <g key={t as string}>
+          <rect x={x as number} y={372} width={w as number} height={32} rx={8} fill="#f9fafb" stroke="#e5e7eb" />
+          <text x={(x as number) + (w as number) / 2} y={393} fontSize={12} fill={INK} textAnchor="middle">{t}</text>
+        </g>
+      ))}
+      <line x1={545} y1={300 + 40} x2={545} y2={370} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={890} y1={330} x2={730} y2={370} stroke={LINE} markerEnd="url(#ah)" />
+      <line x1={545} y1={222} x2={890} y2={370} stroke={LINE} strokeDasharray="4 3" markerEnd="url(#ah)" />
+      <text x={1150} y={412} fontSize={10} fill={MUTED} textAnchor="end">container.ts wires every class once (dependency injection)</text>
+    </svg>
+  );
+}
+
+/* ------------------------------------------------ 5. ER diagram ---- */
+
+type Table = { x: number; y: number; name: string; cols: [string, string][] };
+
+function TableBox({ t, w = 250 }: { t: Table; w?: number }) {
+  return (
+    <g>
+      <rect x={t.x} y={t.y} width={w} height={34 + t.cols.length * 20 + 6} rx={10} fill="#fff" stroke="#d1d5db" />
+      <rect x={t.x} y={t.y} width={w} height={30} rx={10} fill={GOLD_SOFT} />
+      <rect x={t.x} y={t.y + 20} width={w} height={10} fill={GOLD_SOFT} />
+      <text x={t.x + 12} y={t.y + 20} fontSize={13} fontWeight={700} fill={INK} fontFamily="monospace">{t.name}</text>
+      {t.cols.map(([c, type], i) => (
+        <g key={c}>
+          <text x={t.x + 12} y={t.y + 50 + i * 20} fontSize={11.5} fontFamily="monospace" fill={c.startsWith("PK") || c.startsWith("FK") ? GOLD : INK}>{c}</text>
+          <text x={t.x + w - 12} y={t.y + 50 + i * 20} fontSize={11} fill={MUTED} textAnchor="end">{type}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function ERDiagram() {
+  const jobs: Table = { x: 20, y: 40, name: "jobs", cols: [["PK id", "serial"], ["company, role", "text"], ["location", "text"], ["jd", "text"], ["extra_questions", "jsonb"]] };
+  const cand: Table = { x: 360, y: 20, name: "candidates", cols: [["PK id", "serial"], ["FK job_id", "→ jobs"], ["caller", "text"], ["name, email, phone", "text"], ["status", "1 of 9 SOP"], ["resume_path", "→ Blob"], ["prep", "jsonb · AI brief"], ["transcript", "text"], ["answers", "jsonb · value+quote"], ["summary", "jsonb · fit, flags"], ["audit", "jsonb · QA"], ["prior_ic", "text"]] };
+  const rec: Table = { x: 720, y: 20, name: "recordings", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["path", "→ Blob"], ["duration_sec", "int"], ["source", "mic | demo"]] };
+  const ev: Table = { x: 720, y: 190, name: "events", cols: [["PK id", "serial"], ["FK candidate_id", "→ candidates"], ["type", "call, status, resume…"], ["detail", "text"], ["created_at", "timestamptz"]] };
+  const crow = (x: number, y: number) => (
+    <g stroke={INK} strokeWidth={1.2}>
+      <line x1={x} y1={y} x2={x - 10} y2={y - 6} />
+      <line x1={x} y1={y} x2={x - 10} y2={y + 6} />
+      <line x1={x} y1={y} x2={x - 10} y2={y} />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 990 330" className="h-auto w-full" role="img" aria-label="Database entity relationship diagram">
+      <TableBox t={jobs} />
+      <TableBox t={cand} w={280} />
+      <TableBox t={rec} />
+      <TableBox t={ev} />
+      <line x1={270} y1={90} x2={360} y2={90} stroke={INK} strokeWidth={1.2} />
+      {crow(360, 90)}
+      <text x={315} y={82} fontSize={11} fill={MUTED} textAnchor="middle">1 → many</text>
+      <line x1={640} y1={80} x2={720} y2={80} stroke={INK} strokeWidth={1.2} />
+      {crow(720, 80)}
+      <path d="M640,150 C680,150 680,250 720,250" stroke={INK} strokeWidth={1.2} fill="none" />
+      {crow(720, 250)}
+      <text x={20} y={250} fontSize={11.5} fill={MUTED}>Indexes: candidates(caller, status),</text>
+      <text x={20} y={268} fontSize={11.5} fill={MUTED}>candidates(lower(email)), events(candidate_id, created_at)</text>
+      <text x={20} y={300} fontSize={11.5} fill={MUTED}>Files (PDFs, audio) live in private Blob; rows store only the path.</text>
+    </svg>
+  );
+}

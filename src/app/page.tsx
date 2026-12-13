@@ -14,7 +14,7 @@ const FEATURES = [
   ["Nothing slips", "“Ask next” and a missing list keep you on script before you hang up."],
   ["Wrap up in one click", "Fit score, flags, hike %, status and the write-up in the team's exact format."],
   ["Resumes arrive on their own", "A candidate emails a resume; it's matched, attached, and the status moves."],
-  ["Everything on record", "Recordings, transcript and an activity log the account manager can check."],
+  ["Admin QA", "Checks what each caller wrote against what the candidate said. Flags who cuts corners."],
 ];
 
 export default function Home() {
@@ -36,7 +36,7 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/app" className="btn-primary px-5 py-2.5">Try the demo</Link>
-            <Link href="/design" className="btn-ghost px-5 py-2.5">How it&apos;s built</Link>
+            <Link href="/doc" className="btn-ghost px-5 py-2.5">How it&apos;s built</Link>
           </div>
           <ProductPreview />
         </div>
@@ -93,7 +93,7 @@ export default function Home() {
         <div className="card mt-8 overflow-x-auto p-4">
           <div className="min-w-[860px]"><Architecture /></div>
         </div>
-        <Link href="/design" className="mt-4 inline-block text-sm font-medium text-gold hover:underline">Full system design →</Link>
+        <Link href="/doc" className="mt-4 inline-block text-sm font-medium text-gold hover:underline">Full system design →</Link>
       </section>
 
       <section className="border-t border-line bg-paper">
@@ -101,7 +101,7 @@ export default function Home() {
           <h2 className="text-2xl font-semibold tracking-tight">See it on a real screen.</h2>
           <div className="flex gap-3">
             <Link href="/app" className="btn-primary px-5 py-2.5">Open the app</Link>
-            <Link href="/prd" className="btn-ghost px-5 py-2.5">Read the PRD</Link>
+            <Link href="/doc" className="btn-ghost px-5 py-2.5">PRD &amp; design</Link>
           </div>
         </div>
       </section>

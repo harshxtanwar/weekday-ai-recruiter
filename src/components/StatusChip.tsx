@@ -1,4 +1,4 @@
-import { STATUS_STYLE, type Status } from "@/lib/ic";
+import { STATUS_STYLE, type Status } from "@/domain/ic";
 
 export function StatusChip({ status }: { status: Status }) {
   return <span className={`chip ${STATUS_STYLE[status] ?? STATUS_STYLE["To be called"]}`}>{status}</span>;

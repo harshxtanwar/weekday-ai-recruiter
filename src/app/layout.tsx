@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { AdminToggle } from "@/components/AdminToggle";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -22,11 +23,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Screenpilot
             </Link>
             <div className="hidden items-center gap-6 text-muted sm:flex">
-              <Link href="/app" className="hover:text-ink">Product</Link>
-              <Link href="/design" className="hover:text-ink">System design</Link>
-              <Link href="/prd" className="hover:text-ink">PRD</Link>
+              <Link href="/doc" className="hover:text-ink">How it&apos;s built</Link>
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-5">
+              <AdminToggle />
               <Link href="/app" className="btn-primary py-1.5">Open app</Link>
             </div>
           </nav>

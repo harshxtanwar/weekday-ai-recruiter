@@ -1,16 +1,11 @@
 import { NextResponse } from "next/server";
-import { getCandidate } from "@/lib/db";
-import { readFile, serve } from "@/lib/files";
-import { fail, idFrom } from "@/lib/http";
+import { candidateService, repo } from "@/server/container";
+import { parseId, route } from "@/server/http";
+import { FileStore } from "@/server/storage/FileStore";
 
-export async function GET(req: Request, ctx: RouteContext<"/api/candidates/[id]/resume">) {
-  try {
-    const c = await getCandidate(idFrom(await ctx.params));
-    if (!c?.resume_path) return NextResponse.json({ error: "No resume on file" }, { status: 404 });
-    const file = await readFile(c.resume_path);
-    if (!file) return NextResponse.json({ error: "Resume file missing" }, { status: 404 });
-    return serve(file.data, "application/pdf", req);
-  } catch (e) {
-    return fail(e);
-  }
-}
+export const GET = route(async (req, ctx: RouteContext<"/api/candidates/[id]/resume">) => {
+  const c = await candidateService.load(parseId((await ctx.params).id));
+  const file = c.resume_path ? await repo.files.read(c.resume_path) : null;
+  if (!file) return NextResponse.json({ error: "No resume on file" }, { status: 404 });
+  return FileStore.respond(file.data, "application/pdf", req);
+});

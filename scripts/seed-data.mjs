@@ -133,9 +133,10 @@ Node.js, TypeScript, Java, PostgreSQL, SQS, AWS, event-driven systems`,
 const ans = (value, evidence = null, source = "call") => ({ value, evidence, source });
 
 export const CANDIDATES = [
-  { slug: "arjun-rathore", name: "Arjun Rathore", email: "arjun.rathore@example.com", phone: "+91 90000 00001", resume: true, status: "To be called" },
-  { slug: "vikram-nair", name: "Vikram Nair", email: "vikram.nair@example.com", phone: "+91 90000 00002", resume: true, status: "To be called" },
+  { caller: "Harshwardhan", slug: "arjun-rathore", name: "Arjun Rathore", email: "arjun.rathore@example.com", phone: "+91 90000 00001", resume: true, status: "To be called" },
+  { caller: "Harshwardhan", slug: "vikram-nair", name: "Vikram Nair", email: "vikram.nair@example.com", phone: "+91 90000 00002", resume: true, status: "To be called" },
   {
+    caller: "Harshwardhan",
     slug: "meera-iyer",
     name: "Meera Iyer",
     email: "meera.iyer@example.com",
@@ -178,6 +179,7 @@ export const CANDIDATES = [
     events: [["call_started", "Called"], ["call_ended", "Call ended · 5m 40s"], ["status", "To be called → Completed all info"]],
   },
   {
+    caller: "Harshwardhan",
     slug: "rohan-kapoor",
     name: "Rohan Kapoor",
     email: "rohan.kapoor@example.com",
@@ -212,6 +214,7 @@ export const CANDIDATES = [
     events: [["call_started", "Called"], ["call_ended", "Call ended · 6m 05s"], ["status", "To be called → Resume follow up"]],
   },
   {
+    caller: "Harshwardhan",
     slug: "sana-qureshi",
     name: "Sana Qureshi",
     email: "sana.qureshi@example.com",

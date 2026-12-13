@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const src = fs.readFileSync("src/lib/demo.ts", "utf8");
+const src = fs.readFileSync("src/domain/demo-script.ts", "utf8");
 const lines = [...src.matchAll(/^\s*"(.*)",$/gm)].map((m) => m[1].replace(/\\"/g, '"'));
 const VOICE = { Recruiter: "Aman", Candidate: "Rishi" };
 const RATE = 22050, GAP = 0.45;
@@ -47,5 +47,5 @@ const wav = path.join(tmp, "all.wav");
 fs.writeFileSync(wav, Buffer.concat([header, data]));
 fs.mkdirSync("public/demo", { recursive: true });
 execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "40000", wav, "public/demo/demo-call.m4a"]);
-fs.writeFileSync("src/lib/demo-timeline.json", JSON.stringify({ duration: Math.round(t), timeline }, null, 1));
+fs.writeFileSync("src/domain/demo-timeline.json", JSON.stringify({ duration: Math.round(t), timeline }, null, 1));
 console.log(`demo call: ${lines.length} lines, ${Math.round(t)}s`);
