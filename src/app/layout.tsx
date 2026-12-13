@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminToggle } from "@/components/AdminToggle";
 import "./globals.css";
 
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/doc" className="hover:text-ink">How it&apos;s built</Link>
             </div>
             <div className="ml-auto flex items-center gap-5">
-              <AdminToggle />
+              <Suspense fallback={<span className="w-20" />}>
+                <AdminToggle />
+              </Suspense>
               <Link href="/app" className="btn-primary py-1.5">Open app</Link>
             </div>
           </nav>
