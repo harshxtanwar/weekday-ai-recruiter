@@ -97,7 +97,7 @@ function Section({ id, n, title, children }: { id: string; n: string; title: str
     <section id={id} className="mt-16 scroll-mt-20">
       <div className="flex items-baseline gap-3">
         <span className="font-mono text-sm text-gold">{n}</span>
-        <h2 className="font-serif text-3xl">{title}</h2>
+        <h2 className="font-semibold tracking-[-0.03em] text-3xl">{title}</h2>
       </div>
       <div className="mt-5">{children}</div>
     </section>
@@ -108,7 +108,7 @@ export default function DesignPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <p className="label">Engineering</p>
-      <h1 className="mt-2 font-serif text-5xl">How Screenpilot works</h1>
+      <h1 className="mt-2 font-semibold tracking-[-0.03em] text-5xl">How Screenpilot works</h1>
       <nav className="mt-6 flex flex-wrap gap-2 text-sm">
         {[["deliverables", "Deliverables"], ["flow", "End-to-end flow"], ["hld", "High-level design"], ["lld", "Low-level design"], ["data", "Database"], ["sequence", "Live call sequence"], ["scale", "Scale & production"]].map(([id, t]) => (
           <a key={id} href={`#${id}`} className="btn-ghost py-1.5">{t}</a>

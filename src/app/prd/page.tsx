@@ -3,14 +3,14 @@ import Link from "next/link";
 export const metadata = { title: "PRD · Screenpilot" };
 
 function H({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-10 border-b border-line pb-2 font-serif text-2xl">{children}</h2>;
+  return <h2 className="mt-10 border-b border-line pb-2 font-semibold tracking-[-0.03em] text-2xl">{children}</h2>;
 }
 
 export default function PRD() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 text-[15px] leading-relaxed">
       <p className="label">One-page PRD · v1</p>
-      <h1 className="mt-2 font-serif text-5xl">Screenpilot: AI co-pilot for recruiter phone screens</h1>
+      <h1 className="mt-2 font-semibold tracking-[-0.03em] text-5xl">Screenpilot: AI co-pilot for recruiter phone screens</h1>
       <p className="mt-3 text-muted">Harshwardhan Tanwar · Weekday founder&apos;s office work trial · Dec 2026</p>
 
       <H>User</H>

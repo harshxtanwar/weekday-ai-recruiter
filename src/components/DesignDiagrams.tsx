@@ -1,6 +1,6 @@
 // Diagrams for /design. Plain SVG so they render crisply and stay editable.
 
-const INK = "#1c1a17", MUTED = "#6b665d", LINE = "#a8a091", GOLD = "#b7791f", GOLD_SOFT = "#fbf3e2";
+const INK = "#0a0a0a", MUTED = "#6b7280", LINE = "#9ca3af", GOLD = "#4f46e5", GOLD_SOFT = "#eef2ff";
 
 function Arrows() {
   return (
@@ -32,7 +32,7 @@ export function StoryFlow() {
   const W = 190, H = 96, GAP = 34, X0 = 20, Y1 = 46, Y2 = 210;
   const pos = (i: number) => (i < 5 ? { x: X0 + i * (W + GAP), y: Y1 } : { x: X0 + (9 - i) * (W + GAP), y: Y2 });
   const style = (o: Step["owner"]) =>
-    o === "v1" ? { fill: GOLD_SOFT, stroke: GOLD, dash: undefined } : o === "weekday" ? { fill: "#ffffff", stroke: "#c9c2b4", dash: undefined } : { fill: "#ffffff", stroke: "#c9c2b4", dash: "5 4" };
+    o === "v1" ? { fill: GOLD_SOFT, stroke: GOLD, dash: undefined } : o === "weekday" ? { fill: "#ffffff", stroke: "#d1d5db", dash: undefined } : { fill: "#ffffff", stroke: "#d1d5db", dash: "5 4" };
   return (
     <svg viewBox="0 0 1100 360" className="h-auto w-full" role="img" aria-label="End-to-end flow from JD to client">
       <Arrows />
@@ -58,11 +58,11 @@ export function StoryFlow() {
         );
       })}
       <g fontSize={12} fill={MUTED}>
-        <rect x={20} y={330} width={14} height={14} rx={3} fill="#fff" stroke="#c9c2b4" />
+        <rect x={20} y={330} width={14} height={14} rx={3} fill="#fff" stroke="#d1d5db" />
         <text x={40} y={341}>Weekday today</text>
         <rect x={160} y={330} width={14} height={14} rx={3} fill={GOLD_SOFT} stroke={GOLD} />
         <text x={180} y={341}>Screenpilot v1 (built)</text>
-        <rect x={340} y={330} width={14} height={14} rx={3} fill="#fff" stroke="#c9c2b4" strokeDasharray="4 3" />
+        <rect x={340} y={330} width={14} height={14} rx={3} fill="#fff" stroke="#d1d5db" strokeDasharray="4 3" />
         <text x={360} y={341}>Next 2 weeks</text>
       </g>
     </svg>
@@ -71,13 +71,13 @@ export function StoryFlow() {
 
 /* ----------------------------------------------------------------- 2. HLD --- */
 
-function Box({ x, y, w, h, title, lines = [], fill = "#fff", stroke = "#c9c2b4", titleColor = INK }: { x: number; y: number; w: number; h: number; title: string; lines?: string[]; fill?: string; stroke?: string; titleColor?: string }) {
+function Box({ x, y, w, h, title, lines = [], fill = "#fff", stroke = "#d1d5db", titleColor = INK }: { x: number; y: number; w: number; h: number; title: string; lines?: string[]; fill?: string; stroke?: string; titleColor?: string }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={12} fill={fill} stroke={stroke} strokeWidth={1.3} />
       <text x={x + 14} y={y + 24} fontSize={14} fontWeight={600} fill={titleColor}>{title}</text>
       {lines.map((l, i) => (
-        <text key={i} x={x + 14} y={y + 46 + i * 18} fontSize={12} fill={titleColor === INK ? MUTED : "#d6d0c4"}>{l}</text>
+        <text key={i} x={x + 14} y={y + 46 + i * 18} fontSize={12} fill={titleColor === INK ? MUTED : "#d1d5db"}>{l}</text>
       ))}
     </g>
   );
@@ -96,7 +96,7 @@ export function HLD() {
       <Box x={20} y={300} w={250} h={130} title="Email provider" lines={["resumes@… inbox (Postmark)", "Posts each email as JSON", "to the inbound webhook"]} />
 
       {/* vercel app */}
-      <rect x={340} y={20} width={430} height={430} rx={16} fill="#f4f1ea" stroke={INK} strokeWidth={1.3} />
+      <rect x={340} y={20} width={430} height={430} rx={16} fill="#f9fafb" stroke={INK} strokeWidth={1.3} />
       <text x={360} y={46} fontSize={13} fontWeight={700} fill={INK}>Vercel · one Next.js app (stateless)</text>
       <Box x={360} y={64} w={390} h={96} title="Pages (React Server Components)" lines={["/app queue · /app/c/[id] workspace · /app/new", "Read Postgres directly on the server"]} />
       <Box x={360} y={176} w={390} h={124} title="API route handlers (serverless functions)" lines={["candidates · prep · extract · summary · call", "recordings · resume · inbound/email", "Each request is independent: scales by", "running more function instances"]} />
@@ -154,7 +154,7 @@ export function LiveCallSequence() {
         <g key={l}>
           <rect x={X[i] - 85} y={10} width={170} height={30} rx={8} fill={i === 2 ? INK : GOLD_SOFT} stroke={i === 2 ? INK : GOLD} />
           <text x={X[i]} y={30} fontSize={13} fontWeight={600} fill={i === 2 ? "#fff" : INK} textAnchor="middle">{l}</text>
-          <line x1={X[i]} y1={40} x2={X[i]} y2={bottom} stroke="#e7e2d7" strokeDasharray="4 4" />
+          <line x1={X[i]} y1={40} x2={X[i]} y2={bottom} stroke="#e5e7eb" strokeDasharray="4 4" />
         </g>
       ))}
       {MSGS.map((m, i) => {

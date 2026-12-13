@@ -1,106 +1,107 @@
 import Link from "next/link";
 import Architecture from "@/components/Architecture";
 
-const INSIGHTS = [
-  ["4 tools", "per call: Airtable, platform, dashboard, WATI."],
-  ["2×", "CTC and notice period typed twice: write-up, then structured fields."],
-  ["5 / 8", "screens crossed a 30% hike. The caller does the maths mid-call."],
-  ["3 / 8", "calls lost answers in transcription. AI must quote, not guess."],
-  ["15 → 30", "days: one candidate's notice period changed between two recruiters. Nobody diffs it."],
-  ["0", "autosave. Unsaved write-ups are lost and candidates get called back."],
+const STATS = [
+  ["4", "tools open for every call"],
+  ["2×", "CTC and notice period typed twice"],
+  ["5 of 8", "screens crossed a 30% hike"],
+  ["3 of 8", "calls lost answers in transcription"],
 ];
 
-const STEPS = [
-  ["Prep", "JD + resume → snapshot, the gap worth asking, role questions."],
-  ["Listen", "Phone on speaker. The IC sheet fills itself live."],
-  ["Catch", "“Ask next” + a list of what you haven't covered."],
-  ["Wrap up", "Fit score, flags, hike %, status, and the write-up ready to paste."],
-];
-
-const WHY = [
-  ["Co-pilot, not a voice bot", "Keep the human on the call. Automate the admin around it."],
-  ["Quote or nothing", "Every answer cites the transcript. Unmatched quotes are flagged."],
-  ["Rules in code", "Hike %, CTC, statuses: deterministic. The model only judges fit."],
-  ["Built from the SOP", "Same template, statuses and house style the team uses today."],
+const FEATURES = [
+  ["Prep in seconds", "Reads the JD and resume. Gives you an opener and the one or two things worth probing."],
+  ["IC sheet fills itself", "The call is transcribed live. All 15 questions fill in, each backed by a quote."],
+  ["Nothing slips", "“Ask next” and a missing list keep you on script before you hang up."],
+  ["Wrap up in one click", "Fit score, flags, hike %, status and the write-up in the team's exact format."],
+  ["Resumes arrive on their own", "A candidate emails a resume; it's matched, attached, and the status moves."],
+  ["Everything on record", "Recordings, transcript and an activity log the account manager can check."],
 ];
 
 export default function Home() {
   return (
     <div>
-      <section className="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:pt-24">
-        <p className="label">AI recruiter · Weekday work trial</p>
-        <h1 className="mt-3 max-w-4xl font-serif text-5xl leading-[1.05] sm:text-7xl">
-          Every screen <em className="text-gold">written up</em> before you hang up.
-        </h1>
-        <p className="mt-5 max-w-xl text-lg text-muted">
-          A live co-pilot for recruiter phone screens: preps the call, fills the IC sheet as you talk, writes the summary.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/app" className="btn-primary px-6 py-3">Try the demo →</Link>
-          <Link href="#architecture" className="btn-ghost px-6 py-3">System design</Link>
+      {/* hero */}
+      <section className="relative overflow-hidden">
+        <div className="bg-grid pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-16 text-center sm:pt-28">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs text-muted shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> AI recruiter · built for Weekday&apos;s RPS team
+          </span>
+          <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl">
+            Every phone screen,{" "}
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">written up before you hang up.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
+            A live co-pilot for recruiters. It preps the call, fills the IC sheet as you talk and writes the summary.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/app" className="btn-primary px-5 py-2.5">Try the demo</Link>
+            <Link href="/design" className="btn-ghost px-5 py-2.5">How it&apos;s built</Link>
+          </div>
+          <ProductPreview />
         </div>
-        <p className="mt-3 text-xs text-muted">Open “Arjun Rathore” → ▶ Play demo call.</p>
       </section>
 
-      <section id="insights" className="border-y border-line bg-white">
+      {/* stats */}
+      <section className="border-y border-line bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <p className="label">From 8 real screens in Part 1</p>
-          <h2 className="mt-2 font-serif text-4xl">The call is easy. Everything around it isn&apos;t.</h2>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {INSIGHTS.map(([stat, text]) => (
-              <div key={stat} className="rounded-2xl border border-line bg-paper p-5">
-                <div className="font-serif text-4xl text-gold">{stat}</div>
-                <p className="mt-1 text-sm text-muted">{text}</p>
+          <p className="text-center text-sm text-muted">What I saw doing 8 real screens in Part 1</p>
+          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
+            {STATS.map(([n, t]) => (
+              <div key={t} className="bg-white p-6">
+                <div className="text-3xl font-semibold tracking-tight">{n}</div>
+                <div className="mt-1 text-sm text-muted">{t}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how" className="mx-auto max-w-6xl px-4 py-14">
-        <p className="label">How it works</p>
-        <div className="mt-6 grid gap-3 md:grid-cols-4">
-          {STEPS.map(([t, b], i) => (
-            <div key={t} className="card p-5">
-              <div className="font-mono text-xs text-gold">0{i + 1}</div>
-              <div className="mt-1 font-semibold">{t}</div>
-              <p className="mt-1 text-sm text-muted">{b}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 grid gap-3 md:grid-cols-4">
-          {WHY.map(([t, b]) => (
-            <div key={t} className="rounded-2xl bg-ink p-5 text-white">
-              <div className="font-semibold">{t}</div>
-              <p className="mt-1 text-sm text-white/70">{b}</p>
+      {/* features */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <p className="label">Product</p>
+        <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">One tab instead of four.</h2>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([t, b]) => (
+            <div key={t} className="bg-white p-6">
+              <div className="font-medium">{t}</div>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{b}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="architecture" className="border-t border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-14">
-          <p className="label">System design</p>
-          <h2 className="mt-2 font-serif text-4xl">Event-driven agents, one write to every system</h2>
-          <div className="card mt-6 overflow-x-auto p-4">
-            <div className="min-w-[860px]">
-              <Architecture />
-            </div>
+      {/* why */}
+      <section className="bg-ink text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium text-indigo-300">Design choice</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">A co-pilot, not a voice bot.</h2>
           </div>
-          <div className="mt-6 grid gap-3 text-sm md:grid-cols-3">
-            <Auto t="Resume agent" b="Pulls the newest resume from email/WhatsApp, converts to PDF, attaches it." />
-            <Auto t="Sync layer" b="Write-up + structured fields + Airtable status in one write. No double entry." />
-            <Auto t="Follow-up agent" b="Runs the FU1 → FU2 → final cadence with WATI templates." />
+          <div className="space-y-5 text-[15px] text-white/70">
+            <p>Candidates asked questions back on every call. A human builds that trust. The slow part was the admin around the call.</p>
+            <p><span className="text-white">Quote or nothing:</span> every AI answer cites the transcript, and code checks it.</p>
+            <p><span className="text-white">Rules in code:</span> hike %, CTC and statuses are exact, not guessed by the model.</p>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-line bg-gold-soft">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-12">
-          <h2 className="font-serif text-4xl">See it on a screen.</h2>
+      {/* architecture */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <p className="label">Architecture</p>
+        <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Event-driven agents, one write to every system.</h2>
+        <div className="card mt-8 overflow-x-auto p-4">
+          <div className="min-w-[860px]"><Architecture /></div>
+        </div>
+        <Link href="/design" className="mt-4 inline-block text-sm font-medium text-gold hover:underline">Full system design →</Link>
+      </section>
+
+      <section className="border-t border-line bg-paper">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-14">
+          <h2 className="text-2xl font-semibold tracking-tight">See it on a real screen.</h2>
           <div className="flex gap-3">
-            <Link href="/app" className="btn-primary px-6 py-3">Open the app</Link>
-            <Link href="/prd" className="btn-ghost px-6 py-3">PRD</Link>
+            <Link href="/app" className="btn-primary px-5 py-2.5">Open the app</Link>
+            <Link href="/prd" className="btn-ghost px-5 py-2.5">Read the PRD</Link>
           </div>
         </div>
       </section>
@@ -108,11 +109,42 @@ export default function Home() {
   );
 }
 
-function Auto({ t, b }: { t: string; b: string }) {
+function ProductPreview() {
+  const rows: [string, string, boolean][] = [
+    ["Current company", "Veritrust Technologies", true],
+    ["Notice period", "60 days · negotiable to 45", true],
+    ["CTC", "22 fixed + 2 variable", true],
+    ["Expected", "40 LPA", true],
+    ["Offers in hand", "Not asked yet", false],
+  ];
   return (
-    <div className="card p-5">
-      <div className="font-semibold">{t}</div>
-      <p className="mt-1 text-muted">{b}</p>
+    <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-line bg-white p-2 text-left shadow-[0_20px_60px_-20px_rgba(79,70,229,0.25)]">
+      <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
+        <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
+        <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
+        <span className="ml-3 text-xs text-muted">Arjun Rathore · Tech Lead - Backend</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-red-600"><span className="rec-dot h-1.5 w-1.5 rounded-full bg-red-600" /> Live</span>
+      </div>
+      <div className="grid gap-4 p-4 md:grid-cols-2">
+        <div className="space-y-2 font-mono text-[12px] leading-relaxed text-muted">
+          <p><b className="text-ink">Recruiter:</b> And your notice period?</p>
+          <p><b className="text-ink">Candidate:</b> 60 days officially. I can try to get it down to 45.</p>
+          <p><b className="text-ink">Recruiter:</b> Current CTC, fixed and variable?</p>
+          <p><b className="text-ink">Candidate:</b> 22 fixed and 2 variable. No ESOPs.</p>
+          <div className="mt-3 rounded-lg bg-ink px-3 py-2 font-sans text-xs text-white">Ask next: “Any offers in hand?”</div>
+        </div>
+        <ul className="divide-y divide-line rounded-lg border border-line text-sm">
+          {rows.map(([k, v, ok]) => (
+            <li key={k} className="flex items-center gap-2.5 px-3 py-2">
+              <span className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-emerald-500" : "bg-rose-500"}`} />
+              <span className="w-32 shrink-0 text-xs text-muted">{k}</span>
+              <span className={ok ? "font-medium" : "text-muted"}>{v}</span>
+              {k === "Expected" && <span className="chip ml-auto bg-rose-50 text-rose-700 ring-rose-200">Hike 67%</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

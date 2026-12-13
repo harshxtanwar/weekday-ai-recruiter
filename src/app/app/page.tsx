@@ -11,7 +11,7 @@ export default function QueuePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="label">Recruiter view</p>
-          <h1 className="font-serif text-4xl">Today&apos;s call queue</h1>
+          <h1 className="font-semibold tracking-[-0.03em] text-4xl">Today&apos;s call queue</h1>
           <p className="mt-1 text-sm text-muted">
             Everything a caller needs, in one tab: queue, prep, live call co-pilot, write-up.
           </p>

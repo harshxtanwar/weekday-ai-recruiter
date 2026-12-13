@@ -7,7 +7,7 @@ export default function NewScreenPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <p className="label">New screen</p>
-      <h1 className="font-serif text-4xl">Add a candidate to the queue</h1>
+      <h1 className="font-semibold tracking-[-0.03em] text-4xl">Add a candidate to the queue</h1>
       <p className="mt-1 text-sm text-muted">
         Give it a JD and a resume. Screenpilot reads both and preps the call: gap question, role questions, opener.
       </p>

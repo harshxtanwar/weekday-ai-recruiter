@@ -330,7 +330,7 @@ export default function Workspace({ initial }: { initial: Full }) {
       {/* header */}
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/app" className="text-sm text-muted hover:text-ink">← Queue</Link>
-        <h1 className="font-serif text-3xl">{c.name}</h1>
+        <h1 className="font-semibold tracking-[-0.03em] text-3xl">{c.name}</h1>
         <span className="text-sm text-muted">{c.job.company} · {c.job.role}</span>
         <StatusChip status={status} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -362,7 +362,7 @@ export default function Workspace({ initial }: { initial: Full }) {
                 <>
                   <div className="rounded-xl bg-paper p-3">
                     <div className="label mb-1">Opener</div>
-                    <p className="leading-relaxed">{prep.opener}</p>
+                    <p className="leading-relaxed">{prep.opener.replace(/<[^>]*name[^>]*>/gi, recruiter)}</p>
                   </div>
                   <p className="leading-relaxed">{prep.snapshot.oneLiner}</p>
                   <div className="flex flex-wrap gap-1.5 text-xs">

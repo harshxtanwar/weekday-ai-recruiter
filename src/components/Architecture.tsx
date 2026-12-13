@@ -31,19 +31,19 @@ function Node({ b }: { b: Box }) {
         width={b.w}
         height={b.h}
         rx={12}
-        fill={b.built ? "#fbf3e2" : "#ffffff"}
-        stroke={b.built ? "#b7791f" : "#c9c2b4"}
+        fill={b.built ? "#eef2ff" : "#ffffff"}
+        stroke={b.built ? "#4f46e5" : "#d1d5db"}
         strokeWidth={b.built ? 1.6 : 1.2}
         strokeDasharray={b.built ? undefined : "5 4"}
       />
-      <text x={b.x + 14} y={b.y + 24} fontSize={14} fontWeight={600} fill="#1c1a17">{b.title}</text>
-      {b.sub && <text x={b.x + 14} y={b.y + 43} fontSize={12} fill="#6b665d">{b.sub}</text>}
+      <text x={b.x + 14} y={b.y + 24} fontSize={14} fontWeight={600} fill="#0a0a0a">{b.title}</text>
+      {b.sub && <text x={b.x + 14} y={b.y + 43} fontSize={12} fill="#6b7280">{b.sub}</text>}
     </g>
   );
 }
 
 const arrow = (x1: number, y1: number, x2: number, y2: number, key: string) => (
-  <path key={key} d={`M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`} fill="none" stroke="#a8a091" strokeWidth={1.2} markerEnd="url(#arr)" />
+  <path key={key} d={`M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`} fill="none" stroke="#9ca3af" strokeWidth={1.2} markerEnd="url(#arr)" />
 );
 
 export default function Architecture() {
@@ -53,26 +53,26 @@ export default function Architecture() {
     <svg viewBox="0 0 1100 495" className="h-auto w-full" role="img" aria-label="System design of the AI recruiter backend">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#a8a091" />
+          <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af" />
         </marker>
       </defs>
 
-      <text x={20} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b665d">TRIGGERS</text>
-      <text x={busX} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b665d">EVENTS</text>
-      <text x={420} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b665d">AGENTS (CLAUDE)</text>
-      <text x={860} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b665d">SYSTEMS OF RECORD</text>
+      <text x={20} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">TRIGGERS</text>
+      <text x={busX} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">EVENTS</text>
+      <text x={420} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">AGENTS (CLAUDE)</text>
+      <text x={860} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">SYSTEMS OF RECORD</text>
 
       {/* event bus */}
-      <rect x={busX} y={busY} width={busW} height={busH} rx={14} fill="#1c1a17" />
+      <rect x={busX} y={busY} width={busW} height={busH} rx={14} fill="#0a0a0a" />
       <text x={busX + busW / 2} y={busY + busH / 2 - 8} fontSize={14} fontWeight={600} fill="#fff" textAnchor="middle">Queue</text>
-      <text x={busX + busW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#d6d0c4" textAnchor="middle">idempotent</text>
-      <text x={busX + busW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#d6d0c4" textAnchor="middle">events</text>
+      <text x={busX + busW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#d1d5db" textAnchor="middle">idempotent</text>
+      <text x={busX + busW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#d1d5db" textAnchor="middle">events</text>
 
       {/* sync layer */}
-      <rect x={syncX} y={busY} width={syncW} height={busH} rx={14} fill="#ffffff" stroke="#1c1a17" strokeWidth={1.4} />
-      <text x={syncX + syncW / 2} y={busY + busH / 2 - 8} fontSize={14} fontWeight={600} fill="#1c1a17" textAnchor="middle">Sync layer</text>
-      <text x={syncX + syncW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#6b665d" textAnchor="middle">one write,</text>
-      <text x={syncX + syncW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#6b665d" textAnchor="middle">every system</text>
+      <rect x={syncX} y={busY} width={syncW} height={busH} rx={14} fill="#ffffff" stroke="#0a0a0a" strokeWidth={1.4} />
+      <text x={syncX + syncW / 2} y={busY + busH / 2 - 8} fontSize={14} fontWeight={600} fill="#0a0a0a" textAnchor="middle">Sync layer</text>
+      <text x={syncX + syncW / 2} y={busY + busH / 2 + 12} fontSize={11} fill="#6b7280" textAnchor="middle">one write,</text>
+      <text x={syncX + syncW / 2} y={busY + busH / 2 + 27} fontSize={11} fill="#6b7280" textAnchor="middle">every system</text>
 
       {TRIGGERS.map((b, i) => arrow(b.x + b.w, b.y + b.h / 2, busX, b.y + b.h / 2, `t${i}`))}
       {AGENTS.map((b, i) => arrow(busX + busW, b.y + b.h / 2, b.x, b.y + b.h / 2, `a${i}`))}
@@ -82,17 +82,17 @@ export default function Architecture() {
       {[...TRIGGERS, ...AGENTS, ...OUTPUTS].map((b) => <Node key={b.title} b={b} />)}
 
       {/* data + guardrails */}
-      <rect x={20} y={404} width={1060} height={50} rx={12} fill="#ffffff" stroke="#e7e2d7" />
-      <text x={40} y={426} fontSize={13} fontWeight={600} fill="#1c1a17">Postgres (Neon)</text>
-      <text x={40} y={443} fontSize={12} fill="#6b665d">jobs · candidates · transcripts · answers with evidence quotes · summaries · audit log</text>
-      <text x={600} y={426} fontSize={13} fontWeight={600} fill="#1c1a17">Guardrails</text>
-      <text x={600} y={443} fontSize={12} fill="#6b665d">quote-or-null · human edits win · rules in code, not the LLM · 5% QA sampling</text>
+      <rect x={20} y={404} width={1060} height={50} rx={12} fill="#ffffff" stroke="#e5e7eb" />
+      <text x={40} y={426} fontSize={13} fontWeight={600} fill="#0a0a0a">Postgres (Neon)</text>
+      <text x={40} y={443} fontSize={12} fill="#6b7280">jobs · candidates · transcripts · answers with evidence quotes · summaries · audit log</text>
+      <text x={600} y={426} fontSize={13} fontWeight={600} fill="#0a0a0a">Guardrails</text>
+      <text x={600} y={443} fontSize={12} fill="#6b7280">quote-or-null · human edits win · rules in code, not the LLM · 5% QA sampling</text>
 
       {/* legend */}
-      <rect x={20} y={470} width={14} height={14} rx={3} fill="#fbf3e2" stroke="#b7791f" />
-      <text x={40} y={481} fontSize={12} fill="#6b665d">built in v1 (this demo)</text>
-      <rect x={200} y={470} width={14} height={14} rx={3} fill="#fff" stroke="#c9c2b4" strokeDasharray="4 3" />
-      <text x={220} y={481} fontSize={12} fill="#6b665d">next 2 weeks</text>
+      <rect x={20} y={470} width={14} height={14} rx={3} fill="#eef2ff" stroke="#4f46e5" />
+      <text x={40} y={481} fontSize={12} fill="#6b7280">built in v1 (this demo)</text>
+      <rect x={200} y={470} width={14} height={14} rx={3} fill="#fff" stroke="#d1d5db" strokeDasharray="4 3" />
+      <text x={220} y={481} fontSize={12} fill="#6b7280">next 2 weeks</text>
     </svg>
   );
 }
