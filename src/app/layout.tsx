@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line py-8 text-center text-xs text-muted">
-          Built by Harshwardhan Tanwar · Weekday founder&apos;s office work trial · Dummy data only
+          Built by Harshwardhan Tanwar · Weekday founder&apos;s office work trial · Real calls, names and contacts changed
         </footer>
       </body>
     </html>
