@@ -2,7 +2,7 @@
 
 AI co-pilot for recruiter phone screens, built for Weekday's RPS team (founder's office work trial, Part 2).
 
-**Live:** https://weekday-ai-recruiter.vercel.app · **App:** `/app` · **Admin:** toggle in the header · **PRD + design:** `/doc`
+**Live:** https://weekday-ai-recruiter.vercel.app · **App:** `/app` · **Admin:** toggle in the header · **One-page PRD:** `/prd` · **Design doc:** `/doc`
 
 A caller phones candidates who replied "interested" and collects the 15-question IC (info call) for the client.
 Screenpilot writes the call script, records and transcribes the call, fills the IC sheet from the whole call when it ends,
@@ -47,7 +47,7 @@ Before a demo: `npm run demo:reset` (data is stamped "today"; the demo call runs
 
 ## The story in one page
 
-The same diagrams as the [How it's built](https://weekday-ai-recruiter.vercel.app/doc) page, with more detail for developers.
+The same diagrams as the [Design doc](https://weekday-ai-recruiter.vercel.app/doc) page, with more detail for developers.
 
 ### 1. How screening works today
 

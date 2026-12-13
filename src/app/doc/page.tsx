@@ -92,7 +92,7 @@ export default function Doc() {
             </a>
           ))}
         </nav>
-        <p className="label">PRD + system design</p>
+        <p className="label">Design doc · the one-page PRD is at <a href="/prd" className="underline">/prd</a></p>
         <h1 className="mt-2 text-5xl font-semibold tracking-tight">Screenpilot</h1>
         <p className="mt-3 text-xl text-muted">An AI co-pilot for Weekday&apos;s recruiter phone screens.</p>
         <div className="mt-6"><Link href="/app" className="btn-primary">Open the app</Link></div>

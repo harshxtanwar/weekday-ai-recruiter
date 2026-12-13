@@ -17,7 +17,7 @@ export default function Home() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/app" className="btn-primary px-6 py-3 text-base">Try the demo</Link>
-          <Link href="/doc" className="btn-ghost px-6 py-3 text-base">How it&apos;s built</Link>
+          <Link href="/prd" className="btn-ghost px-6 py-3 text-base">PRD &amp; design</Link>
         </div>
       </div>
     </section>
