@@ -1,10 +1,18 @@
 // Creates the schema, renders dummy resume PDFs to Blob, loads dummy data.
 // Usage: node --env-file=.env.local scripts/setup-db.mjs [--reset]
+import { existsSync, readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { put } from "@vercel/blob";
 import { renderResume } from "./make-resumes.mjs";
 import { CANDIDATES, JOB, RESUMES } from "./seed-data.mjs";
 import { TEAM } from "./seed-team.mjs";
+import { REAL_CANDIDATES, REAL_JOBS } from "./real-data.mjs";
+
+/** AI output (answers with quotes, summary) saved once by scripts/enrich-real.mjs, so a reset costs nothing. */
+const AI_FILE = new URL("./data/real-ai.json", import.meta.url);
+const REAL_AI = existsSync(AI_FILE) ? JSON.parse(readFileSync(AI_FILE, "utf8")) : {};
+/** The demo keeps two synthetic Kestrel Pay candidates: the playable demo call and the email-a-resume flow. */
+const KEEP = new Set(["arjun-rathore", "rohan-kapoor"]);
 
 const sql = neon(process.env.DATABASE_URL);
 const reset = process.argv.includes("--reset");
@@ -127,7 +135,7 @@ if (n === 0) {
   const [job] = await sql`insert into jobs (company, role, location, jd, extra_questions)
     values (${JOB.company}, ${JOB.role}, ${JOB.location}, ${JOB.jd}, ${JSON.stringify(JOB.extra_questions)})
     returning id`;
-  for (const c of CANDIDATES) {
+  for (const c of CANDIDATES.filter((x) => KEEP.has(x.slug))) {
     let path = null;
     if (c.resume) path = await upload(`resumes/${c.slug}.pdf`, RESUMES[c.slug]);
     else await upload(`inbox/${c.slug}.pdf`, RESUMES[c.slug]); // the resume this candidate will "email" in the demo
@@ -162,7 +170,37 @@ if (n === 0) {
     if (m.transcript) ev.push(["wrapup", String(m.caller === "Rakesh" ? 25 + (row.id % 20) : 70 + (row.id % 60))]);
     await events(row.id, ev);
   }
-  console.log(`Seeded 1 job, ${CANDIDATES.length + TEAM.length} candidates across 4 callers.`);
+  // Real calls from the work trial, de-identified
+  const jobIds = {};
+  for (const [key, j] of Object.entries(REAL_JOBS)) {
+    const [row] = await sql`insert into jobs (company, role, location, jd, extra_questions)
+      values (${j.company}, ${j.role}, ${j.location}, ${j.jd}, ${JSON.stringify(j.extra_questions)}) returning id`;
+    jobIds[key] = row.id;
+  }
+  for (const c of REAL_CANDIDATES) {
+    let path = null;
+    if (c.resume) {
+      path = `resumes/real-${c.slug}.pdf`;
+      await put(path, readFileSync(new URL(`./resumes/real/${c.resume}`, import.meta.url)), { access: "private", contentType: "application/pdf", allowOverwrite: true, addRandomSuffix: false });
+    }
+    const ai = REAL_AI[c.slug];
+    const answers = ai?.answers ?? (c.answers ? { commsRating: c.answers.commsRating ?? undefined } : null);
+    const email = c.slug.replace("-", ".") + "@example.com";
+    const [row] = await sql`insert into candidates
+      (job_id, caller, name, email, phone, resume_path, resume_source, resume_received_at, resume_shared, status, caller_notes, prior_ic, transcript, answers, summary)
+      values (${jobIds[c.job]}, 'Harshwardhan', ${c.name}, ${email}, ${"+91 90000 2" + String(1000 + REAL_CANDIDATES.indexOf(c)).slice(-4)},
+              ${path}, ${path ? "campaign reply" : null}, ${path ? new Date(Date.now() - 864e5).toISOString() : null}, ${!!path},
+              ${c.status}, ${c.caller_notes ?? null}, ${c.prior_ic ?? null}, ${c.transcript ? c.transcript + "\n" : null},
+              ${answers ? JSON.stringify(answers) : null}, ${ai?.summary ? JSON.stringify(ai.summary) : null})
+      returning id`;
+    const ev = [...(c.events ?? [])];
+    if (c.transcript) ev.push(["call_started", "Call started"], ["call_ended", `Call ended · ${c.minutes}`]);
+    if (c.status !== "To be called") ev.push(["status", `To be called → ${c.status}`]);
+    if (c.transcript && c.status !== "Call scheduled for later") ev.push(["wrapup", String(40 + (row.id % 50))]);
+    await events(row.id, ev);
+    if (path) await sql`insert into events (candidate_id, type, detail, created_at) values (${row.id}, 'resume', 'Resume received from campaign reply', now() - interval '1 day')`;
+  }
+  console.log(`Seeded ${1 + Object.keys(REAL_JOBS).length} jobs, ${KEEP.size + TEAM.length + REAL_CANDIDATES.length} candidates across 4 callers.`);
 } else {
   console.log("Tables already have data; nothing seeded. Use --reset to start over.");
 }

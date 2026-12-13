@@ -1,4 +1,4 @@
-// Dummy data only. No real candidate data (per the work-trial rules).
+// Synthetic Kestrel Pay data: the playable demo call and the email-a-resume flow. Real (de-identified) calls are in real-data.mjs.
 // "Arjun Rathore" is a fully anonymised, altered profile used for the live demo.
 
 export const JOB = {

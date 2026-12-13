@@ -1,0 +1,923 @@
+{
+ "ritika-sharma": {
+  "answers": {
+   "commsRating": {
+    "value": "9",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Are you willing to WFO from HSR, Bangalore?": {
+     "value": "Yes",
+     "evidence": "I saw that, that it's an HSR. So it should work, yeah.",
+     "source": "call"
+    }
+   },
+   "currentCompany": {
+    "value": "Own company (AI ecosystem community)",
+    "evidence": "it's like my own company.",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "30 days",
+    "evidence": "So around, like, 30 days.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Wants to work at a product company to implement and test what she has learned; current outlets are only hobby products",
+    "evidence": "I'm looking for a product company right now so that there's more implementation of what I do",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "50",
+    "evidence": "this is all fixed because it's sort of like a revenue and profit",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "50-55 LPA",
+    "evidence": "around 50, 55 should be good.",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No, a couple in process",
+    "evidence": "A couple of them are ongoing, but none in hand right now.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "Not yet, said she would",
+    "evidence": "I would definitely.",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Delhi and Bangalore (switches between both)",
+    "evidence": "I keep switching between Delhi and Bangalore, so it's both.",
+    "source": "call"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": "So are you still looking for a switch? Yep.",
+    "source": "call",
+    "unverified": true
+   },
+   "npNegotiable": {
+    "value": "Yes",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "whyThisOpportunity": {
+    "value": "wants to build product again (ex-founder, ex-PM at Rocket)",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcVariable": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "No hesitation, already in HSR most of the year",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 82,
+   "fitRationale": "Ex-PM at Rocket.new with a 0→1 launch, developer-community depth and founder experience; strong fit for a dev-tool PM role. Currently in a community role, not PM, and has a couple of other processes running.",
+   "greenFlags": [
+    "Ex-PM on AI dev tool, 0→1 launch",
+    "Founder/CEO experience, product strategy and user research",
+    "Deep developer community background (42.5k GDG, 14k)",
+    "WFO HSR fine; 30 days notice, negotiable"
+   ],
+   "redFlags": [
+    "Current role is community building, not PM",
+    "Couple of other processes ongoing",
+    "Has not yet seen Bruno company page",
+    "Expected CTC at current 50 LPA, all self-drawn profit"
+   ],
+   "nextStep": "Share Bruno profile to AM with note that current CTC is self-drawn profit, and send candidate the company page.",
+   "suggestedStatus": null,
+   "stillMissing": []
+  }
+ },
+ "rahul-jain": {
+  "answers": {
+   "commsRating": {
+    "value": "7",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Are you willing to WFO from HSR, Bangalore?": {
+     "value": "Yes, willing to relocate from Jaipur",
+     "evidence": null,
+     "source": "recruiter"
+    }
+   },
+   "currentCompany": {
+    "value": "Dyanap Technologies",
+    "evidence": "Currently working at Dyanap Technologies as a product owner.",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "45 days",
+    "evidence": "My notice period is forty five days, sir.",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "Yes",
+    "evidence": "Yes, it is now possible.",
+    "source": "call"
+   },
+   "npNegotiableTo": {
+    "value": "30 days",
+    "evidence": "I can get it negotiated down to thirty days.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Career growth; wants to work on an in-house product with real users, feedback and analytics (currently at a service-based company)",
+    "evidence": "I am looking for career growth and better opportunities to work on a product which users are actually using.",
+    "source": "call"
+   },
+   "whyThisOpportunity": {
+    "value": "Not specific, was looking for opportunities and just found Bruno",
+    "evidence": "I was looking for the opportunities. I just found Bruno.",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "8.3",
+    "evidence": "I am currently 8.3 LPA, which is fixed.",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "0",
+    "evidence": "No, nothing is there.",
+    "source": "call"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": "No, nothing is there.",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "16",
+    "evidence": "Something around sixteen as my next compensation.",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No, one in pipeline",
+    "evidence": "not any in hand, but one is in the pipeline.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "No, will check after the call",
+    "evidence": "Not yet. But after this call, I will definitely do.",
+    "source": "call"
+   },
+   "hikeReason": {
+    "value": "relocating to Bangalore; current salary below market for his skill set",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "currentLocation": {
+    "value": "Jaipur",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "Willing to relocate, hike expectation tied to the move",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 62,
+   "fitRationale": "4 yrs BA-to-PO with real data-led product work, but B2B service-company exposure, no dev-tool experience, and 16 LPA ask is nearly double current CTC.",
+   "greenFlags": [
+    "Hands-on PO: SQL analytics, discovery, PRDs, Jira, shipped launches",
+    "Willing to relocate to Bangalore for WFO",
+    "Notice negotiable from 45 to 30 days",
+    "Actively looking, motivated by product-company move"
+   ],
+   "redFlags": [
+    "93% hike ask; reason not stated on call",
+    "Notice 45 days on call vs 30 days on resume",
+    "Company name Dyanap vs DianApps on resume; verify",
+    "No dev-tool or direct B2B product experience, generic interest in Bruno"
+   ],
+   "nextStep": "Confirm notice period and company name with candidate, then share profile with AM flagging 93% hike and relocation.",
+   "suggestedStatus": "Completed all info",
+   "stillMissing": [
+    "Hike justification stated by candidate on call",
+    "Confirmation of current location and remote status on call",
+    "Confirmation of WFO willingness from candidate directly"
+   ]
+  }
+ },
+ "subhash-mohanty": {
+  "answers": {
+   "commsRating": {
+    "value": "6",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Okay with work from office from chennai location?": {
+     "value": "No, only looking in Bangalore",
+     "evidence": "I'm only looking in Bangalore.",
+     "source": "call"
+    },
+    "How many directors or senior delivery managers report to you directly? Give exact number and their designation.": {
+     "value": "Not specified; manages 5 projects with around 38 people reporting, no directors/senior delivery managers mentioned",
+     "evidence": "I am managing five projects, so around thirty-eight people report to me.",
+     "source": "call"
+    },
+    "COmmunication rating - be very critical": {
+     "value": "6",
+     "evidence": null,
+     "source": "recruiter"
+    }
+   },
+   "currentCompany": {
+    "value": "Zensar Technologies",
+    "evidence": "Zensar Technologies.",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "2 months",
+    "evidence": "Notice period is two months.",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "Yes",
+    "evidence": "maybe to a month or something. I can try for that.",
+    "source": "call"
+   },
+   "npNegotiableTo": {
+    "value": "1 month",
+    "evidence": "maybe to a month or something",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Looking for a better opportunity in a delivery lead role; currently senior project manager",
+    "evidence": "I'm also looking for a better opportunity. Delivery lead role.",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "44",
+    "evidence": "Forty four is fixed",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "5",
+    "evidence": "five lakhs is variable",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "65",
+    "evidence": "It would be around sixty-five.",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No, some conversations going on",
+    "evidence": "There are some conversations going on, but not as such a deal.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "No",
+    "evidence": "Give me a chance and I'll go through it.",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Bangalore",
+    "evidence": "Current location is Bangalore.",
+    "source": "call"
+   },
+   "locationNote": {
+    "value": "Not open to Chennai, only looking in Bangalore",
+    "evidence": "I'm only looking in Bangalore.",
+    "source": "call"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": "I am looking actively.",
+    "source": "call"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "hikeReason": {
+    "value": "looking for ~30% hike, negotiable",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 35,
+   "fitRationale": "Strong Salesforce architecture and leadership background, but refuses Chennai WFO, a hard JD requirement. No senior delivery managers or directors report to him.",
+   "greenFlags": [
+    "16+ years on Salesforce, ex-IBM, TCS, Cognizant",
+    "Leads team of 38 across 5 projects",
+    "Actively looking, notice negotiable to 1 month",
+    "Multiple Salesforce architect certifications"
+   ],
+   "redFlags": [
+    "Only looking in Bangalore, not open to Chennai",
+    "No directors or senior delivery managers reporting directly",
+    "Expected 65 LPA, ~33% hike on 49 LPA",
+    "Resume says team of 12 architects; call said senior PM"
+   ],
+   "nextStep": "Share profile with AM, flag Bangalore-only preference and ask whether to proceed.",
+   "suggestedStatus": null,
+   "stillMissing": []
+  }
+ },
+ "kiran-patil": {
+  "answers": {
+   "commsRating": {
+    "value": "7",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Okay with Hybrid Bangalore?": {
+     "value": "Yes",
+     "evidence": "Yes, yes, yes, yes.",
+     "source": "call"
+    },
+    "Which cloud do you work on primarily?": {
+     "value": "AWS (also GCP)",
+     "evidence": "majorly I work with the AWS cloud and also I work with the GCP cloud as well",
+     "source": "call"
+    }
+   },
+   "currentCompany": {
+    "value": "Freelancing (previously Orange Solutions)",
+    "evidence": "my past company was Orange Solutions",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "Immediate",
+    "evidence": "No problem. Actually, right now I was not handling any project.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Looking for a permanent stable role; left previous company due to loans and started freelancing",
+    "evidence": "I am looking for the permanent stable role. I left my previous company because of my loans and all, I started working as a freelancer.",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "24-28 LPA",
+    "evidence": "Okay, twenty four to twenty eight.",
+    "source": "call"
+   },
+   "hikeReason": {
+    "value": "Market rates for DevOps engineer/lead roles, inflation",
+    "evidence": "In the outside market for DevOps engineer, DevOps lead, they are providing this much of salary.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "No, not much",
+    "evidence": "Oh yes, I was not searching much.",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Bangalore",
+    "evidence": "Okay, you're in Bangalore",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "N/A",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcFixed": {
+    "value": "16",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcVariable": {
+    "value": "2",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "offers": {
+    "value": "No, one in pipeline",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "No hesitation, based in Bangalore",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 72,
+   "fitRationale": "Strong AWS, Kubernetes, Terraform and CI/CD hands-on base with 7+ years, based in Bangalore and immediately available. Lead-level ownership and mentoring are not evidenced, and the ask is a 33-56% hike.",
+   "greenFlags": [
+    "AWS primary, GCP secondary, matches JD",
+    "Kubernetes, Terraform, Jenkins, Prometheus/Grafana, ELK hands-on",
+    "Immediate joiner, okay with hybrid Bangalore",
+    "Bangalore-based, actively looking"
+   ],
+   "redFlags": [
+    "Hike 33-56%; reason is only market rates and inflation",
+    "No team lead or mentoring experience on resume",
+    "Said previous company Orange Solutions; resume says o9 solutions",
+    "Freelance gap since 2024, resume dates run to 07/2026"
+   ],
+   "nextStep": "Confirm previous company name (Orange Solutions vs o9) and tenure dates, then share profile with AM flagging hike.",
+   "suggestedStatus": null,
+   "stillMissing": []
+  }
+ },
+ "moumita-sen": {
+  "answers": {
+   "extra": {
+    "Okay with Hybrid Bangalore?": {
+     "value": "Yes, open to relocating to Bangalore",
+     "evidence": "I'm open to, like, relocation or anything. That won't be an issue.",
+     "source": "call"
+    },
+    "Which cloud do you work on primarily?": {
+     "value": "OCI currently; mostly AWS earlier; has worked on all three",
+     "evidence": "prior to Oracle, in my experiences, I have mostly worked on AWS.",
+     "source": "call"
+    }
+   },
+   "currentCompany": {
+    "value": "Oracle",
+    "evidence": "I'm in Oracle at the moment, and I've been working with Oracle for 2.5 years now.",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "1 month",
+    "evidence": "It's 1 month, officially.",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "Not sure",
+    "evidence": "I'm not sure if it's negotiable, but yeah, mostly it won't be, as far as I know.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Not able to utilize full technical expertise in current role",
+    "evidence": "I'm not able to utilize all my technical expertise in the current role that I'm in in Oracle",
+    "source": "call"
+   },
+   "whyThisOpportunity": {
+    "value": "Reached out by HR; looked up the company and is interested",
+    "evidence": "I did look up the company, and yeah, I'm very much interested.",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "17",
+    "evidence": "My current CTC is, uh, 17 LPA per annum, and it's fully fixed.",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "0",
+    "evidence": "it's fully fixed",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "27",
+    "evidence": "I'm expecting around 27 LPA.",
+    "source": "call"
+   },
+   "hikeReason": {
+    "value": "Lead role with more ownership; experience in both SRE and DevOps",
+    "evidence": "this is a DevOps lead role, and I do understand that there would be much more, um, like, uh, ownership required in this role",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No",
+    "evidence": "No, no. Not at the moment.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "Yes",
+    "evidence": "Yes, yes. I did look up the company",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Working from home for past 2-3 months; earlier Bangalore",
+    "evidence": "I've been working from home for the past 2-3 months, but before this it was in Bangalore, hybrid.",
+    "source": "call"
+   },
+   "jobSearchStatus": {
+    "value": "Passively looking",
+    "evidence": "No, not very actively.",
+    "source": "call"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "No hesitation, open to relocating back to Bangalore",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 72,
+   "fitRationale": "Strong SRE/DevOps profile with K8s, Terraform, CI/CD, observability, and multi-cloud; AWS was prior primary and she is currently on OCI. Total experience is about 5 years and she has no lead experience, while 59% hike ask is a stretch.",
+   "greenFlags": [
+    "Kubernetes, Terraform, Jenkins, Prometheus/Grafana match JD stack",
+    "AWS and Azure experience; AWS Developer and Azure Admin certified",
+    "Open to relocating to Bangalore, no hesitation",
+    "1 month notice, no competing offers"
+   ],
+   "redFlags": [
+    "Ask of 27 LPA is a 59% hike on 17 LPA",
+    "Currently on OCI, AWS is from earlier roles",
+    "No formal people-lead or mentoring experience on resume",
+    "Notice period negotiability unclear, likely not negotiable"
+   ],
+   "nextStep": "Share profile with DrinkPrime AM, flagging 59% hike ask and lack of lead experience; check budget fit for 27 LPA.",
+   "suggestedStatus": null,
+   "stillMissing": []
+  }
+ },
+ "swathi-reddy": {
+  "answers": {
+   "extra": {
+    "are you willing to WFO in Hyderabad (preferred) or Blr?": {
+     "value": "Prefers Hyderabad, not willing to relocate to Bangalore",
+     "evidence": "no, actually, uh, I prefer Hyderabad.",
+     "source": "call"
+    },
+    "rate your experience with snowflake on a scale of 1 to 10?": {
+     "value": "7",
+     "evidence": "I would rate around a seven, seven out of ten.",
+     "source": "call"
+    }
+   },
+   "whyThisOpportunity": {
+    "value": "Role and responsibilities, technical growth",
+    "evidence": "Based upon the role and the responsibilities for technical growth.",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "32",
+    "evidence": "thirty two is fixed",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "3",
+    "evidence": "remaining three is variable",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "50",
+    "evidence": "I'm expecting somewhere around fifty LPA",
+    "source": "call"
+   },
+   "hikeReason": {
+    "value": "As per market standards",
+    "evidence": "I'm looking as per market standards.",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No, interviews in pipeline (technical and manager rounds)",
+    "evidence": "I don't have any offers, but I have few of the interviews in pipeline for technical rounds and manager rounds.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "Yes, LinkedIn and JD; not website",
+    "evidence": "I've gone through LinkedIn and the job description, but I haven't seen the website yet.",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Hyderabad",
+    "evidence": "Current location is Hyderabad.",
+    "source": "call"
+   },
+   "currentCompany": {
+    "value": "PepsiCo GBS, Hyderabad (since Oct 2023)",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "noticePeriod": {
+    "value": "90 days",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "npNegotiable": {
+    "value": "Not sure",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "whySwitch": {
+    "value": "looking for technical growth; not actively looking",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "Prefers Hyderabad, not open to relocating to Bangalore",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "jobSearchStatus": {
+    "value": "Passively looking",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 68,
+   "fitRationale": "Strong 13+ yr data leader with Databricks/Delta/Unity Catalog, but Snowflake is secondary and ETL/ELT claims are partly unconfirmed. Hyderabad WFO fits; 43% hike to 50 LPA is high.",
+   "greenFlags": [
+    "Currently in Hyderabad, prefers Hyderabad role",
+    "Leads global data team at PepsiCo GBS",
+    "Databricks Professional certified; Delta Lake, Unity Catalog on resume",
+    "Built Databricks lakehouse platform since Oct 2023"
+   ],
+   "redFlags": [
+    "Won't relocate to Bangalore, check with AM",
+    "Hike 43% with only 'market standards' reason",
+    "90-day notice, negotiability unclear",
+    "Iceberg and explicit ELT experience not confirmed"
+   ],
+   "nextStep": "Share with AM; flag Bangalore refusal and 43% hike; confirm notice negotiability and Iceberg/Delta/Unity Catalog/ELT answers.",
+   "suggestedStatus": null,
+   "stillMissing": [
+    "Built data platforms in last 2-3 years (confirmed on call)",
+    "Experience with Delta Lake, Iceberg, Unity Catalog (confirmed on call)",
+    "Experience with ELT not ETL (confirmed on call)",
+    "Notice period negotiability"
+   ]
+  }
+ },
+ "praveen-gade": {
+  "answers": {
+   "commsRating": {
+    "value": "8",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Whats your split % between backend and frontend?": {
+     "value": "Mostly backend; no percentage split given",
+     "evidence": "mostly my expertise is backend.",
+     "source": "call"
+    },
+    "Rate yourself on a scale of 5 on Java? How long have you used it for?": {
+     "value": "4/5, ~6 years",
+     "evidence": null,
+     "source": "recruiter"
+    }
+   },
+   "currentCompany": {
+    "value": "RSG Info Solutions (client: Cigna Healthcare), project ended March 2026",
+    "evidence": "it's RSNG Info Solutions, and the client is Cigna Healthcare.",
+    "source": "call"
+   },
+   "noticePeriod": {
+    "value": "Immediate joiner",
+    "evidence": "It's been finished and immediate joiner.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Project ended in March 2026",
+    "evidence": "the project has been ended",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "20",
+    "evidence": "it's a 20 LPA.",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "0",
+    "evidence": "No, no, it's fixed.",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "26-28 LPA",
+    "evidence": "like twenty six to twenty eight LPA.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "Yes",
+    "evidence": "I've gone through the company Compound Express.",
+    "source": "call"
+   },
+   "currentLocation": {
+    "value": "Hyderabad",
+    "evidence": "I mean, Hyderabad.",
+    "source": "call"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": "It's been finished and immediate joiner.",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "N/A",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "whyThisOpportunity": {
+    "value": "tech stack (Java 21, AWS) matches his last project",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "hikeReason": {
+    "value": "market standard, no raise at last company",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "offers": {
+    "value": "No",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "locationNote": {
+    "value": "No hesitation",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 68,
+   "fitRationale": "Strong Java 17/Spring Boot/AWS/microservices backend with 6 yrs; frontend is thin (old Vue/Vuex) and Java 21 is unverified on resume. Immediate joiner, but ask is 30-40% above current.",
+   "greenFlags": [
+    "6 years Java, Spring Boot, microservices on AWS",
+    "Immediate joiner, project ended March 2026",
+    "Hyderabad-based, no location hesitation",
+    "Has seen company page; Jira and AWS exposure"
+   ],
+   "redFlags": [
+    "Hike 30-40% with only 'market standard' reason",
+    "Mostly backend; frontend limited to old Vue work",
+    "Java 21 claimed on call; resume shows Java 17",
+    "Several job changes, short tenures; 2025-26 gap context unclear"
+   ],
+   "nextStep": "Share profile with AM, flagging hike 30-40% and thin frontend; clarify Java 21 and Vue depth.",
+   "suggestedStatus": "Completed all info",
+   "stillMissing": [
+    "Backend/frontend split percentage",
+    "Java 21 hands-on confirmation",
+    "Reason for hike stated clearly on call",
+    "Offers in hand: answer not captured on call",
+    "Java rating and tenure not captured on call"
+   ]
+  }
+ },
+ "shalini-rao": {
+  "answers": {
+   "commsRating": {
+    "value": "8.5",
+    "source": "recruiter",
+    "evidence": null
+   },
+   "extra": {
+    "Okay with Bangalore Hybrid?": {
+     "value": "Yes",
+     "evidence": "Yes, and where exactly in Bangalore?",
+     "source": "call"
+    },
+    "Ceremonies followed in PM -Agile etc.?": {
+     "value": "Agile/Scrum",
+     "evidence": null,
+     "source": "recruiter"
+    }
+   },
+   "noticePeriod": {
+    "value": "90 days",
+    "evidence": "The notice period is ninety days",
+    "source": "call"
+   },
+   "npNegotiable": {
+    "value": "Yes",
+    "evidence": "but I think it is negotiable",
+    "source": "call"
+   },
+   "npNegotiableTo": {
+    "value": "60 days",
+    "evidence": "60 days.",
+    "source": "call"
+   },
+   "whySwitch": {
+    "value": "Career growth on management side saturated due to restructuring",
+    "evidence": "due to restructuring and reorganizing, the career growth or potential career growth in the management side is kind of saturated",
+    "source": "call"
+   },
+   "whyThisOpportunity": {
+    "value": "Received email/WhatsApp about the opening; wants to know more. Unsure about technical side, prefers management",
+    "evidence": "I received an email and also a WhatsApp communication about this opening. So I wanted to know more about it.",
+    "source": "call"
+   },
+   "ctcFixed": {
+    "value": "18",
+    "evidence": "eighteen lakhs per annum",
+    "source": "call"
+   },
+   "ctcVariable": {
+    "value": "4 (retention bonus, last two years)",
+    "evidence": "retention bonus of four lakhs for the last two years",
+    "source": "call"
+   },
+   "expectedCtc": {
+    "value": "25",
+    "evidence": "twenty-five at least",
+    "source": "call"
+   },
+   "offers": {
+    "value": "No",
+    "evidence": "I don't have any offers.",
+    "source": "call"
+   },
+   "seenCompanyPage": {
+    "value": "Yes, agreed to go through it",
+    "evidence": "Okay. Of course, sure.",
+    "source": "call"
+   },
+   "locationNote": {
+    "value": "Asked if hybrid or in office and exact Bangalore location before agreeing",
+    "evidence": "Which location? And is it like hybrid or in office?",
+    "source": "call"
+   },
+   "jobSearchStatus": {
+    "value": "Actively looking",
+    "evidence": "I'm looking for opportunities actively right now.",
+    "source": "call"
+   },
+   "currentCompany": {
+    "value": "Bosch (since 2017)",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "ctcEsops": {
+    "value": "0",
+    "evidence": null,
+    "source": "recruiter"
+   },
+   "currentLocation": {
+    "value": "Bangalore",
+    "evidence": null,
+    "source": "recruiter"
+   }
+  },
+  "summary": {
+   "fitScore": 58,
+   "fitRationale": "Four years as Scrum Master running two teams of 10-12 in Bangalore, and the ask is reasonable. Weak on the Java/dev-to-PM angle and reluctant about the technical side.",
+   "greenFlags": [
+    "4 years Scrum Master managing dev and testing teams",
+    "Based in Bangalore, hybrid okay",
+    "Actively looking, notice negotiable to 60 days",
+    "Expected CTC 25 LPA is a 14% hike on fixed"
+   ],
+   "redFlags": [
+    "Not keen on technical side; role is Technical PM",
+    "Dev background is ECU calibration, not Java",
+    "No resume on file",
+    "Unsure the role fits; exact Bangalore location unconfirmed"
+   ],
+   "nextStep": "Collect resume, confirm Java/dev years and PM years, check exact office location with AM.",
+   "suggestedStatus": "Resume follow up",
+   "stillMissing": [
+    "Resume",
+    "Years of tech/development experience (Java)",
+    "Years of project management experience",
+    "Exact Bangalore office location (check with AM)"
+   ]
+  }
+ }
+}
