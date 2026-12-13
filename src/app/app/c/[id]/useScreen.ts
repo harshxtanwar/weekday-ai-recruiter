@@ -181,7 +181,10 @@ export function useScreen(initial: Screen) {
       if (fin) setTranscript((t) => t + fin);
       setInterim(tmp);
     };
-    r.onend = () => rec.current === r && r.start(); // Chrome stops on silence; keep listening until End call
+    r.onend = () => {
+      if (rec.current === r) return r.start(); // Chrome stops on silence; keep listening until End call
+      setTimeout(extract, 400); // the call ended: the last words have arrived, read the whole call once
+    };
     rec.current = r;
     r.start();
     callStart.current = Date.now();
@@ -196,8 +199,9 @@ export function useScreen(initial: Screen) {
     media.current?.stop();
     media.current = null;
     setListening(false);
+    if (interim.trim()) setTranscript((t) => t + interim.trim() + "\n"); // keep words the browser hadn't finalised
     setInterim("");
-    setTimeout(extract, 300);
+    // the post-call fill runs from r.onend, after the browser delivers the final words
   }
 
   /** Demo: real audio plays; transcript lines appear in sync; recording is saved at the end. */

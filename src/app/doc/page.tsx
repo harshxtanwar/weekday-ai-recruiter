@@ -127,17 +127,17 @@ export default function Doc() {
           </div>
         </Sec>
 
-        <Sec id="cost" n={5} title="AI cost per candidate" lead="AI runs 3 times per candidate, never during the call. Each step uses the cheapest model that gets it right.">
+        <Sec id="cost" n={5} title="AI cost per candidate" lead="AI runs 3 times per candidate, never during the call. Measured on a demo call.">
           <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
             <Tile value="₹2.0" label="Call script" note="Once, before the call · Sonnet" />
-            <Tile value="₹0.1" label="IC fill" note="Once, after the call · Haiku" />
+            <Tile value="₹1.6" label="IC fill" note="Once, after the call · Sonnet" />
             <Tile value="₹1.6" label="Summary" note="Once, at wrap-up · Sonnet" />
-            <Tile value="~₹4" label="Per candidate" note="₹3.7 measured on the demo call" accent />
+            <Tile value="~₹5" label="Per candidate" note="₹5.2 measured; a 7-min call adds under ₹1" accent />
           </Tiles>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <div className="card p-5">
-              <div className="font-semibold">Why not the small model everywhere?</div>
-              <p className="mt-1 text-neutral-700">Tested side by side. Haiku matched Sonnet on the IC fill, so it does that step. On the call script it invented a career gap, and in the summary it misread the hike reason.</p>
+              <div className="font-semibold">Why not a smaller model?</div>
+              <p className="mt-1 text-neutral-700">Haiku is 20× cheaper and was tested side by side. It missed an “offer in hand” on a real call, invented a career gap in a script and misread a hike reason. A wrong answer costs more than ₹5.</p>
             </div>
             <div className="card p-5">
               <div className="font-semibold">Down from ₹24</div>
@@ -175,7 +175,7 @@ export default function Doc() {
             <Tiles cols="sm:grid-cols-3">
               <Tile value="+37%" label="candidates per caller" note="40 → 55 a day" accent />
               <Tile value="7 → 5" label="callers for today's 280 a day" note="or the same 7 cover 385 a day" />
-              <Tile value="₹1.75L → ₹1.50L" label="team cost a month" note="5 × ₹25k pay + ₹25k AI (₹4 × 6,160 candidates)" />
+              <Tile value="₹1.75L → ₹1.56L" label="team cost a month" note="5 × ₹25k pay + ₹31k AI (₹5 × 6,160 candidates)" />
             </Tiles>
           </div>
           <p className="mt-4 text-muted">Next lever: a WhatsApp agent asks each candidate for a call slot first, cutting the 10-20 dials a day that don&apos;t connect.</p>
@@ -205,8 +205,8 @@ export default function Doc() {
             <Tile value="≥ 90%" label="Answers match the call" />
             <Tile value="0" label="QA contradictions" />
             <Tile value="~7 min" label="Average call" />
-            <Tile value="≤ ₹4" label="AI cost per candidate" />
-            <Tile value="₹28 → ₹25" label="Cost per candidate" note="caller pay + AI" />
+            <Tile value="≤ ₹5" label="AI cost per candidate" />
+            <Tile value="₹28 → ₹26" label="Cost per candidate" note="caller pay + AI" />
           </Tiles>
         </Sec>
 

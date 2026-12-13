@@ -233,3 +233,47 @@ export function evidenceCoverage(a: Answers | null | undefined): number | null {
   if (!filled.length) return null;
   return Math.round((filled.filter((x) => x.evidence && !x.unverified).length / filled.length) * 100);
 }
+
+export type AmPoint = { text: string; flag?: boolean };
+
+/**
+ * The few lines an account manager reads first: intent, money, notice, offers, location.
+ * Built from the answers in code (no AI), so it is always in sync with the sheet.
+ */
+export function amSummary(a: Answers | null | undefined, status?: string): AmPoint[] {
+  if (!a) return [];
+  const out: AmPoint[] = [];
+  const has = (k: IcKey) => !!a[k]?.value?.trim();
+  const search = v(a, "jobSearchStatus").toLowerCase();
+  if (status === "Not interested") out.push({ text: "Not interested", flag: true });
+  else if (has("jobSearchStatus") || has("currentCompany")) out.push({ text: `Interested${search ? ` · ${v(a, "jobSearchStatus").toLowerCase()}` : ""}` });
+
+  const fixed = parseLakhs(a.ctcFixed?.value);
+  const variable = parseLakhs(a.ctcVariable?.value) ?? 0;
+  const exp = v(a, "expectedCtc");
+  if (fixed != null || exp) {
+    const hike = hikePercent(a);
+    const ctc = fixed != null ? `${+(fixed + variable).toFixed(1)} LPA${variable ? ` (${fixed} + ${variable})` : ""}` : "CTC not shared";
+    const hikeText = hike ? ` · ${hike[0] === hike[1] ? hike[0] : `${hike[0]}-${hike[1]}`}% hike` : "";
+    out.push({ text: `${ctc} → expects ${exp || "not shared"}${hikeText}`, flag: !!hike && Math.max(...hike) > 30 });
+  }
+
+  const np = v(a, "noticePeriod");
+  if (search.includes("serving")) out.push({ text: `Serving notice${np ? ` · ${np}` : ""}`, flag: true });
+  else if (np) {
+    const to = v(a, "npNegotiableTo");
+    const immediate = /immediate|^0\b/i.test(np);
+    out.push({ text: immediate ? "Immediate joiner" : `Notice ${np}${to && /yes/i.test(v(a, "npNegotiable")) ? `, negotiable to ${to}` : ""}`, flag: parseLakhs(np) != null && (parseLakhs(np) ?? 0) >= 90 });
+  }
+
+  const offers = v(a, "offers");
+  if (offers && !/^no\b/i.test(offers)) out.push({ text: `Offer: ${offers}`, flag: true });
+
+  const loc = v(a, "currentLocation");
+  if (loc) {
+    const note = v(a, "locationNote");
+    const hesitant = note && !/^no hesitation/i.test(note);
+    out.push({ text: `${loc}${hesitant ? ` · ${note}` : ""}`, flag: !!hesitant });
+  }
+  return out;
+}

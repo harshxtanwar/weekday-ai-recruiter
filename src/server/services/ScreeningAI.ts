@@ -12,9 +12,9 @@ type Resume = { text?: string | null; path?: string | null };
 type Effort = "low" | "medium" | "high";
 
 /** Model per step. AI_MODEL overrides all (for side-by-side tests). Haiku has no server-side fallback. */
-// Tested side by side on the demo call: Haiku matched Sonnet on IC fill (13x cheaper) but invented a career gap
-// in the script and misread the hike reason in the summary, so judgement steps stay on Sonnet.
-const MODELS: Record<AiStep, string> = { prep: "claude-sonnet-5-5", extract: "claude-haiku-5-5", summary: "claude-sonnet-5-5", audit: "claude-sonnet-5-5" };
+// Tested side by side: Haiku matched Sonnet on a clean scripted call but missed "offer in hand" on a real one,
+// invented a career gap in the script and misread the hike reason in the summary. Sonnet for every step.
+const MODELS: Record<AiStep, string> = { prep: "claude-sonnet-5-5", extract: "claude-sonnet-5-5", summary: "claude-sonnet-5-5", audit: "claude-sonnet-5-5" };
 const modelFor = (step: AiStep) => process.env.AI_MODEL ?? MODELS[step];
 
 const SYSTEM = `You are the AI co-pilot for Weekday's Recruiter Phone Screening (RPS) team in India.

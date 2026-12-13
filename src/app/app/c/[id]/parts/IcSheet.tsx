@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IC_QUESTIONS, hikePercent, renderWriteUp, requiredKeys, type Answer } from "@/domain/ic";
+import { IC_QUESTIONS, amSummary, hikePercent, renderWriteUp, requiredKeys, type Answer } from "@/domain/ic";
 import type { ScreenState } from "../useScreen";
 import { Panel, Tabs } from "./ui";
 
@@ -33,6 +33,7 @@ export function IcSheet({ s, caller }: { s: ScreenState; caller: string }) {
     <Panel title="IC sheet" right={<Tabs value={tab} onChange={setTab} options={[["sheet", `Sheet · ${filled}/${required.size}`], ["paste", "Paste into dashboard"]]} />}>
       {tab === "sheet" ? (
         <>
+          <AmSummary s={s} />
           <div className="h-1 overflow-hidden rounded-full bg-neutral-100">
             <div className="h-full bg-gold transition-all" style={{ width: `${(filled / required.size) * 100}%` }} />
           </div>
@@ -108,5 +109,24 @@ function Row({ label, answer, missing, onEdit, tag }: { label: string; answer?: 
         {answer?.source === "recruiter" && <div className="text-[11px] text-muted">Typed by caller</div>}
       </div>
     </li>
+  );
+}
+
+/** What the account manager reads first. Built from the answers, so it updates with every edit. */
+function AmSummary({ s }: { s: ScreenState }) {
+  const pts = amSummary(s.answers, s.c.status);
+  if (!pts.length) return null;
+  return (
+    <div className="mb-3 rounded-lg border border-line bg-paper p-3">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-muted">For the account manager</div>
+      <ul className="mt-1.5 space-y-1 text-sm">
+        {pts.map((p) => (
+          <li key={p.text} className="flex gap-2">
+            <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${p.flag ? "bg-amber-500" : "bg-emerald-500"}`} />
+            <span className={p.flag ? "font-medium text-amber-900" : ""}>{p.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
