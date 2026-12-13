@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="hidden items-center gap-5 text-muted sm:flex">
               <Link href="/#insights" className="hover:text-ink">Insights</Link>
               <Link href="/#how" className="hover:text-ink">How it works</Link>
-              <Link href="/#architecture" className="hover:text-ink">Architecture</Link>
+              <Link href="/design" className="hover:text-ink">System design</Link>
               <Link href="/prd" className="hover:text-ink">PRD</Link>
             </div>
             <div className="ml-auto">
