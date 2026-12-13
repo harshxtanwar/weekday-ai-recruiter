@@ -137,32 +137,34 @@ export default function Doc() {
           <p className="mt-4 text-muted">Before: ₹24 on the same call, when answers refreshed every 20 seconds on a larger model.</p>
         </Sec>
 
-        <Sec id="impact" n={6} title="Impact" lead="10-hour day, 7-minute call.">
+        <Sec id="impact" n={6} title="Impact" lead="Today each caller covers 40 candidates a day, from 50-60 dials, in a 10-hour day. The team has 5-7 callers.">
           <div className="card space-y-5 p-6">
             {[
-              { label: "Today", admin: 5, total: 12, screens: 50, note: "prep + write-up" },
-              { label: "With Screenpilot", admin: 1, total: 8, screens: 75, note: "check" },
+              { label: "Today", admin: 5, total: 15, per: 40 },
+              { label: "With Screenpilot", admin: 1, total: 11, per: 55 },
             ].map((r) => (
               <div key={r.label}>
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-lg font-medium">{r.label}</span>
-                  <span className="text-muted">{r.total} min per screen → <b className="text-ink">{r.screens} screens a day</b></span>
+                  <span className="text-muted">{r.total} min per candidate → <b className="text-ink">{r.per} candidates a day</b></span>
                 </div>
-                <div className="flex h-9 overflow-hidden rounded-md text-sm font-medium text-white" style={{ width: `${(r.total / 12) * 100}%` }}>
+                <div className="flex h-9 overflow-hidden rounded-md text-sm font-medium text-white" style={{ width: `${(r.total / 15) * 100}%` }}>
                   <div className="grid place-items-center bg-ink" style={{ width: `${(7 / r.total) * 100}%` }}>Call · 7 min</div>
+                  <div className="grid place-items-center bg-neutral-400" style={{ width: `${(3 / r.total) * 100}%` }}>Missed dials · 3</div>
                   <div className="grid place-items-center bg-amber-500" style={{ width: `${(r.admin / r.total) * 100}%` }}>{r.admin} min</div>
                 </div>
               </div>
             ))}
-            <p className="text-sm text-muted">Amber: prep and write-up today; checking the filled IC sheet with Screenpilot. Today&apos;s 5 minutes is estimated from the trial screens.</p>
+            <p className="text-sm text-muted">Amber: prep and write-up today; checking the filled IC sheet with Screenpilot. 15 min = 600 min ÷ 40 candidates.</p>
           </div>
           <div className="mt-5">
             <Tiles cols="sm:grid-cols-3">
-              <Tile value="+50%" label="screens per caller" note="50 → 75 a day" accent />
-              <Tile value="+550" label="screens per caller a month" note="1,100 → 1,650 (22 working days)" />
-              <Tile value="₹23 → ₹21" label="cost per screen" note="₹25k pay ÷ screens, + ₹6 AI" />
+              <Tile value="+37%" label="candidates per caller" note="40 → 55 a day" accent />
+              <Tile value="7 → 5" label="callers for today's 280 a day" note="or the same 7 cover 385 a day" />
+              <Tile value="₹1.75L → ₹1.62L" label="team cost a month" note="5 × ₹25k pay + ₹37k AI (₹6 × 6,160 screens)" />
             </Tiles>
           </div>
+          <p className="mt-4 text-muted">Next lever: a WhatsApp agent asks each candidate for a call slot first, cutting the 10-20 dials a day that don&apos;t connect.</p>
 
           <h3 className="mt-10 text-xl font-semibold">Admins and AMs can see how callers work</h3>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -183,14 +185,14 @@ export default function Doc() {
 
         <Sec id="tracking" n={7} title="Metrics" lead="Targets for a 2-caller pilot.">
           <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
-            <Tile value="75" label="Screens per caller a day" />
+            <Tile value="55" label="Candidates per caller a day" note="today: 40" />
             <Tile value="< 60 s" label="Hang-up to status set" />
             <Tile value="≥ 80%" label="Conversion" note="all info collected ÷ assigned" />
             <Tile value="≥ 90%" label="Answers match the call" />
             <Tile value="0" label="QA contradictions" />
             <Tile value="~7 min" label="Average call" />
             <Tile value="≤ ₹6" label="AI cost per candidate" />
-            <Tile value="₹21" label="Cost per screen" note="caller pay + AI" />
+            <Tile value="₹28 → ₹27" label="Cost per candidate" note="caller pay + AI" />
           </Tiles>
         </Sec>
 
