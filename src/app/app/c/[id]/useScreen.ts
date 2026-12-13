@@ -6,7 +6,7 @@ import type { Answer, Answers, Audit, IcKey, Prep, Status, Summary } from "@/dom
 import type { StepCost } from "@/server/repositories/AiUsageRepository";
 import type { CandidateWithJob, EventRow, Recording } from "@/server/repositories/models";
 
-export type Screen = CandidateWithJob & { events: EventRow[]; recordings: Recording[]; aiCost: StepCost[] };
+export type Screen = CandidateWithJob & { events: EventRow[]; recordings: Recording[]; aiCost: StepCost[]; demoEmail?: boolean };
 type Busy = null | "prep" | "extract" | "summary" | "email" | "audit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -272,7 +272,7 @@ export function useScreen(initial: Screen) {
 
   return {
     c, answers, transcript, setTranscript, interim, busy, error, listening, demoRunning, speed, setSpeed,
-    callStarted, hasResume, extraQuestions, ticked, tick,
+    callStarted, hasResume, extraQuestions, ticked, tick, demoEmail: !!initial.demoEmail,
     prep, extract, summarize, audit, editAnswer, editExtra, setStatus, saveTranscript,
     startCall, endCall, playDemo, skipDemo, simulateEmail,
   };

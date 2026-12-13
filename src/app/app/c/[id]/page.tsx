@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { candidateService } from "@/server/container";
+import { candidateService, repo } from "@/server/container";
+import { ResumeAgent } from "@/server/services/ResumeAgent";
 import { NotFoundError } from "@/server/services/CandidateService";
 import Workspace from "./Workspace";
 
@@ -20,5 +21,7 @@ async function Loader({ params }: PageProps<"/app/c/[id]">) {
     if (e instanceof NotFoundError) notFound();
     throw e;
   });
-  return <Workspace initial={c} caller={c.caller} />;
+  // Demo only: a candidate whose resume email is queued in the demo inbox can "send" it.
+  const demoEmail = !c.resume_path && !!(await repo.files.read(ResumeAgent.inboxPath(c.name)).catch(() => null));
+  return <Workspace initial={{ ...c, demoEmail }} caller={c.caller} />;
 }

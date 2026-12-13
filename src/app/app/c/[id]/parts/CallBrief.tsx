@@ -91,11 +91,14 @@ function ResumeWaiting({ s }: { s: ScreenState }) {
     <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm">
       <div className="font-medium text-amber-900">Waiting for the resume</div>
       <p className="mt-1 text-amber-900/80">
-        When {s.c.email ?? "the candidate"} emails it, it&apos;s matched and attached here automatically, and the status moves on.
+        When {s.c.email ?? "the candidate"} replies with it, the resume agent attaches it here and moves the status on. It also checks every
+        “Resume follow up” profile on a schedule.
       </p>
-      <button onClick={s.simulateEmail} disabled={!!s.busy} className="btn-gold mt-3">
-        {s.busy === "email" ? "Receiving…" : "Simulate the candidate's email"}
-      </button>
+      {s.demoEmail && (
+        <button onClick={s.simulateEmail} disabled={!!s.busy} className="btn-gold mt-3">
+          {s.busy === "email" ? "Receiving…" : "Simulate the candidate's email"}
+        </button>
+      )}
     </div>
   );
 }
