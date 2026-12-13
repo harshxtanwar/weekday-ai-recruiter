@@ -2,13 +2,13 @@
 type Box = { x: number; y: number; w: number; h: number; title: string; sub?: string; built?: boolean };
 
 const TRIGGERS: Box[] = [
-  { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", sub: "email / WhatsApp campaign" },
+  { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", sub: "email (built) / WhatsApp", built: true },
   { x: 20, y: 146, w: 220, h: 58, title: "Assigned to a caller", sub: "status → To be called", built: true },
   { x: 20, y: 222, w: 220, h: 58, title: "Click-to-call", sub: "Exotel / browser mic", built: true },
   { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", sub: "FU cadence · EOD resume sweep" },
 ];
 const AGENTS: Box[] = [
-  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", sub: "find newest attachment, PDF, attach" },
+  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", sub: "find newest attachment, PDF, attach", built: true },
   { x: 420, y: 112, w: 250, h: 58, title: "Prep agent", sub: "JD × resume → gap + role questions", built: true },
   { x: 420, y: 184, w: 250, h: 58, title: "Live extraction agent", sub: "transcript → IC fields + quotes", built: true },
   { x: 420, y: 256, w: 250, h: 58, title: "Summary & SOP rules", sub: "fit, flags, hike %, status, diffs", built: true },

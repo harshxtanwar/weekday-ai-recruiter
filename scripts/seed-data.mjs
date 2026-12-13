@@ -176,7 +176,7 @@ export const CANDIDATES = [
       suggestedStatus: "Completed all info",
       stillMissing: [],
     },
-    events: [["call_started", "Called"], ["call_ended", "Call ended · 5m 40s"], ["status", "To be called → Completed all info"]],
+    events: [["call_started", "Call started"], ["call_ended", "Call ended · 5m 40s"], ["status", "To be called → Completed all info"]],
   },
   {
     caller: "Harshwardhan",
@@ -211,7 +211,7 @@ export const CANDIDATES = [
         "Have you owned system design for a high-throughput payments/fintech system?": ans("Payouts retry/idempotency layer at Paywise"),
       },
     },
-    events: [["call_started", "Called"], ["call_ended", "Call ended · 6m 05s"], ["status", "To be called → Resume follow up"]],
+    events: [["call_started", "Call started"], ["call_ended", "Call ended · 6m 05s"], ["status", "To be called → Resume follow up"]],
   },
   {
     caller: "Harshwardhan",
@@ -221,7 +221,7 @@ export const CANDIDATES = [
     phone: "+91 90000 00005",
     resume: true,
     status: "First follow up",
-    caller_notes: "DNP x3",
-    events: [["call_started", "Called · no pickup"], ["call_started", "Called · no pickup"], ["call_started", "Called · no pickup"], ["status", "To be called → First follow up"]],
+    caller_notes: "No answer ×3",
+    events: [["call_started", "Call started · no answer"], ["call_started", "Call started · no answer"], ["call_started", "Call started · no answer"], ["status", "To be called → First follow up"]],
   },
 ];

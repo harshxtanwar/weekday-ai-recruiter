@@ -5,11 +5,13 @@ import { StatusChip } from "@/components/StatusChip";
 import { evidenceCoverage, icCompleteness } from "@/domain/ic";
 import { metrics, repo } from "@/server/container";
 import { CONVERSION_TARGET, DAILY_DIAL_TARGET } from "@/server/services/MetricsService";
+import AdminOn from "./AdminOn";
 import QaButton from "./QaButton";
 
 export default function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <AdminOn />
       <p className="label">Admin</p>
       <h1 className="text-3xl font-semibold tracking-tight">Team today</h1>
       <p className="mt-1 text-sm text-muted">Who is behind, and whose data can&apos;t be trusted. Red = below target.</p>
@@ -51,8 +53,8 @@ async function Team() {
                 <td className="px-4 py-3">{m.attempted} / {m.assigned}</td>
                 <td className="px-4 py-3">{m.dials}</td>
                 <td className={`px-4 py-3 ${bad(m.conversion < CONVERSION_TARGET)}`}>{m.conversion}%</td>
-                <td className={`px-4 py-3 ${bad((m.avgCompleteness ?? 100) < 90)}`}>{m.avgCompleteness ?? "—"}%</td>
-                <td className={`px-4 py-3 ${bad((m.evidence ?? 100) < 80)}`}>{m.evidence ?? "—"}%</td>
+                <td className={`px-4 py-3 ${bad((m.avgCompleteness ?? 100) < 90)}`}>{m.avgCompleteness != null ? `${m.avgCompleteness}%` : "—"}</td>
+                <td className={`px-4 py-3 ${bad((m.evidence ?? 100) < 80)}`}>{m.evidence != null ? `${m.evidence}%` : "—"}</td>
                 <td className={`px-4 py-3 ${bad(m.contradictions > 0)}`}>{m.contradictions}</td>
                 <td className="px-4 py-3 text-xs text-muted">{m.mostMissed.map((x) => x.label).join(", ") || "—"}</td>
               </tr>
@@ -83,7 +85,7 @@ async function Team() {
                   <td className="px-4 py-3">{c.caller}</td>
                   <td className="px-4 py-3"><StatusChip status={c.status} /></td>
                   <td className="px-4 py-3">{icCompleteness(c.answers)}%</td>
-                  <td className="px-4 py-3">{evidenceCoverage(c.answers) ?? "—"}%</td>
+                  <td className="px-4 py-3">{evidenceCoverage(c.answers) != null ? `${evidenceCoverage(c.answers)}%` : "—"}</td>
                   <td className="px-4 py-3"><QaButton id={c.id} audit={c.audit} /></td>
                 </tr>
               ))}

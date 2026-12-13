@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CURRENT_CALLER, candidateService } from "@/server/container";
+import { candidateService } from "@/server/container";
 import { NotFoundError } from "@/server/services/CandidateService";
 import Workspace from "./Workspace";
 
@@ -20,5 +20,5 @@ async function Loader({ params }: PageProps<"/app/c/[id]">) {
     if (e instanceof NotFoundError) notFound();
     throw e;
   });
-  return <Workspace initial={c} caller={CURRENT_CALLER} />;
+  return <Workspace initial={c} caller={c.caller} />;
 }

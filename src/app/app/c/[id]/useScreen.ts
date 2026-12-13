@@ -210,7 +210,6 @@ export function useScreen(initial: Screen) {
     setAnswers({});
     lastExtracted.current = "";
     setDemoRunning(true);
-    await logCall({ type: "started", demo: true });
     const a = new Audio("/demo/demo-call.m4a");
     a.playbackRate = speed;
     audio.current = a;
@@ -226,12 +225,24 @@ export function useScreen(initial: Screen) {
       setDemoRunning(false);
       audio.current = null;
       setTimeout(extract, 200);
-      await logCall({ type: "ended", durationSec: demo.duration });
-      const blob = await (await fetch("/demo/demo-call.m4a")).blob();
-      await uploadRecording(new Blob([blob], { type: "audio/mp4" }), demo.duration, "demo");
+      try {
+        await logCall({ type: "ended", durationSec: demo.duration });
+        const blob = await (await fetch("/demo/demo-call.m4a")).blob();
+        await uploadRecording(new Blob([blob], { type: "audio/mp4" }), demo.duration, "demo");
+      } catch (e) {
+        setError((e as Error).message);
+      }
       refresh();
     };
-    await a.play();
+    try {
+      await a.play(); // start audio first, inside the click, so the browser never blocks autoplay
+    } catch {
+      setDemoRunning(false);
+      audio.current = null;
+      setError("The browser blocked audio playback. Click Play demo call again.");
+      return;
+    }
+    logCall({ type: "started", demo: true }).catch(() => {});
   }
 
   function skipDemo() {

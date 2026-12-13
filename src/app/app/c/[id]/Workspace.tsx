@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { useAdmin } from "@/components/AdminToggle";
 import { StatusChip } from "@/components/StatusChip";
 import { STATUSES, type Status } from "@/domain/ic";
@@ -15,16 +14,6 @@ export default function Workspace({ initial, caller }: { initial: Screen; caller
   const s = useScreen(initial);
   const admin = useAdmin();
   const { c } = s;
-  const { prep } = s;
-
-  // Write the call script automatically the first time a candidate with a resume is opened.
-  const autoPrepped = useRef(false);
-  useEffect(() => {
-    if (!autoPrepped.current && !c.prep && s.hasResume && c.status === "To be called") {
-      autoPrepped.current = true;
-      prep();
-    }
-  }, [c.prep, c.status, s.hasResume, prep]);
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-6">
@@ -34,8 +23,8 @@ export default function Workspace({ initial, caller }: { initial: Screen; caller
         <span className="text-sm text-muted">{c.job.company} · {c.job.role}</span>
         <StatusChip status={c.status} />
         {admin && <span className="text-xs text-muted">Caller: {c.caller}</span>}
-        <div className="ml-auto flex items-center gap-2">
-          {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="btn-ghost py-1.5">{c.phone}</a>}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="btn-ghost whitespace-nowrap py-1.5">{c.phone}</a>}
           <select className="input w-auto py-1.5" value={c.status} onChange={(e) => s.setStatus(e.target.value as Status)}>
             {STATUSES.map((x) => <option key={x}>{x}</option>)}
           </select>

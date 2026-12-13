@@ -12,7 +12,7 @@ export function WrapUp({ s }: { s: ScreenState }) {
   const missingExtras = s.c.job.extra_questions.filter((q) => !s.answers.extra?.[q]?.value);
   const live = s.listening || s.demoRunning;
   return (
-    <Panel title="Wrap-up" right={<button onClick={s.summarize} disabled={!!s.busy || live} className="btn-primary py-1.5">{s.busy === "summary" ? "Writing…" : sum ? "Regenerate" : "Wrap up the call"}</button>}>
+    <Panel title="Wrap-up" right={<button onClick={s.summarize} disabled={!!s.busy || live || !s.callStarted} className="btn-primary py-1.5">{s.busy === "summary" ? "Writing…" : sum ? "Regenerate" : "Wrap up the call"}</button>}>
       {s.callStarted && (missing.length > 0 || missingExtras.length > 0) && (
         <div className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
           <div className="font-medium">Not covered yet</div>
@@ -38,13 +38,19 @@ export function WrapUp({ s }: { s: ScreenState }) {
           </div>
           <div className="rounded-lg bg-neutral-50 p-3"><span className="text-xs text-muted">Next step · </span>{sum.nextStep}</div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted">Suggested status</span>
-            <StatusChip status={sum.suggestedStatus} />
-            {sum.suggestedStatus !== s.c.status && <button onClick={() => s.setStatus(sum.suggestedStatus)} className="btn-ghost py-1 text-xs">Apply</button>}
+            <span className="text-xs text-muted">Status (SOP rule)</span>
+            {sum.suggestedStatus ? (
+              <>
+                <StatusChip status={sum.suggestedStatus} />
+                {sum.suggestedStatus !== s.c.status && <button onClick={() => s.setStatus(sum.suggestedStatus!)} className="btn-ghost py-1 text-xs">Apply</button>}
+              </>
+            ) : (
+              <span className="text-xs text-amber-700">Collect the missing answers first, or schedule a call back</span>
+            )}
           </div>
         </div>
       )}
-      {!sum && !s.busy && !s.callStarted && <p className="text-sm text-muted">After the call, this writes the fit score, flags, next step and status.</p>}
+      {!sum && s.busy !== "summary" && <p className="text-sm text-muted">{s.callStarted ? "Click “Wrap up the call” for the fit score, flags, next step and status." : "Available after the call."}</p>}
     </Panel>
   );
 }

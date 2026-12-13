@@ -117,7 +117,8 @@ export type Summary = {
   greenFlags: string[];
   redFlags: string[];
   nextStep: string;
-  suggestedStatus: Status;
+  /** null = IC incomplete; collect the missing answers first */
+  suggestedStatus: Status | null;
   stillMissing: string[];
 };
 
@@ -214,6 +215,16 @@ export function icCompleteness(a: Answers | null | undefined): number {
   const ans = a ?? {};
   const req = requiredKeys(ans);
   return Math.round((req.filter((k) => ans[k]?.value).length / req.length) * 100);
+}
+
+/**
+ * The SOP status after a connected call, decided by code. Returns null when the IC is incomplete:
+ * the caller must collect the missing answers (or schedule a call back) before moving the candidate on.
+ */
+export function sopStatus(a: Answers, resumeOnFile: boolean | null, declined: boolean): Status | null {
+  if (declined) return "Not interested";
+  if (icCompleteness(a) < 100) return null;
+  return resumeOnFile ? "Completed all info" : "Resume follow up";
 }
 
 /** Share of filled answers that are backed by a transcript quote, 0-100. Typed-in answers have none. */

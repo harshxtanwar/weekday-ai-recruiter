@@ -12,7 +12,7 @@ export function CallBrief({ s, caller }: { s: ScreenState; caller: string }) {
   const [tab, setTab] = useState<Tab>("script");
   const { c } = s;
   return (
-    <Panel title="Before & during the call" right={<Tabs value={tab} onChange={setTab} options={[["script", "Script"], ["resume", s.hasResume ? "Resume" : "Resume ·"], ["jd", "JD"]]} />}>
+    <Panel title="Before & during the call" right={<Tabs value={tab} onChange={setTab} options={[["script", "Script"], ["resume", s.hasResume ? "Resume" : "Resume (missing)"], ["jd", "JD"]]} />}>
       {tab === "script" && <Script s={s} caller={caller} />}
       {tab === "resume" && <ResumeView s={s} />}
       {tab === "jd" && (
@@ -35,10 +35,10 @@ export function CallBrief({ s, caller }: { s: ScreenState; caller: string }) {
 function Script({ s, caller }: { s: ScreenState; caller: string }) {
   const p = s.c.prep;
   if (!s.hasResume) return <ResumeWaiting s={s} />;
-  if (!p) return s.busy === "prep" ? <Thinking text="Reading the resume against the JD…" /> : <button onClick={s.prep} className="btn-gold">Write the call script</button>;
+  if (!p) return s.busy === "prep" ? <Thinking text="Reading the resume against the JD… (about 20 s)" /> : <button onClick={s.prep} className="btn-gold">Write the call script</button>;
 
   const steps = p.talkTrack ?? [];
-  const states = trackProgress(p, s.answers);
+  const states = trackProgress(p, s.answers, s.c.job.extra_questions);
   const now = s.callStarted ? currentStep(states) : -1;
 
   return (

@@ -91,8 +91,13 @@ function withTranscript(answers) {
   return { transcript: lines.join("\n") + "\n", answers: out };
 }
 
+/** Seeded events are spread over the last few hours, in order, so the timeline looks like a real morning. */
+let clock = Date.now() - 4 * 3600e3;
 async function events(id, list) {
-  for (const [type, detail] of list) await sql`insert into events (candidate_id, type, detail) values (${id}, ${type}, ${detail})`;
+  for (const [type, detail] of list) {
+    clock += (type === "call_ended" ? 5 : type === "wrapup" ? 0 : 2) * 60e3 + Math.floor(Math.random() * 60e3);
+    await sql`insert into events (candidate_id, type, detail, created_at) values (${id}, ${type}, ${detail}, ${new Date(Math.min(clock, Date.now() - 60e3)).toISOString()})`;
+  }
 }
 
 async function upload(pathname, text) {
@@ -118,9 +123,7 @@ if (n === 0) {
               ${c.status}, ${c.caller_notes ?? null}, ${c.prior_ic ?? null}, ${t?.transcript ?? null},
               ${t ? JSON.stringify(t.answers) : null}, ${c.summary ? JSON.stringify(c.summary) : null})
       returning id`;
-    for (const [type, detail] of c.events ?? []) {
-      await sql`insert into events (candidate_id, type, detail) values (${row.id}, ${type}, ${detail})`;
-    }
+    await events(row.id, c.events ?? []);
     if (c.resume) await sql`insert into events (candidate_id, type, detail, created_at) values (${row.id}, 'resume', 'Resume received from campaign reply', now() - interval '1 day')`;
   }
   for (const m of TEAM) {

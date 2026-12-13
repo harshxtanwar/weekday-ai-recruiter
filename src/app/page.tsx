@@ -9,11 +9,11 @@ const STATS = [
 ];
 
 const FEATURES = [
-  ["Prep in seconds", "Reads the JD and resume. Gives you an opener and the one or two things worth probing."],
-  ["IC sheet fills itself", "The call is transcribed live. All 15 questions fill in, each backed by a quote."],
-  ["Nothing slips", "“Ask next” and a missing list keep you on script before you hang up."],
-  ["Wrap up in one click", "Fit score, flags, hike %, status and the write-up in the team's exact format."],
-  ["Resumes arrive on their own", "A candidate emails a resume; it's matched, attached, and the status moves."],
+  ["Call script", "Generated from the JD and resume: the 15 IC questions, client questions and one gap question, in order."],
+  ["Live IC sheet", "The call is transcribed in the browser. Answers fill in every 20 s, each with the quote it came from."],
+  ["Missed questions", "Shows the next question to ask and lists anything not covered before the call ends."],
+  ["Summary", "Fit score against the JD, flags, hike %, SOP status, and the write-up in the dashboard template."],
+  ["Resume by email", "An emailed resume is matched to the candidate by address and attached; the status updates."],
   ["Admin QA", "Checks what each caller wrote against what the candidate said. Flags who cuts corners."],
 ];
 
@@ -28,11 +28,11 @@ export default function Home() {
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> AI recruiter · built for Weekday&apos;s RPS team
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl">
-            Every phone screen,{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">written up before you hang up.</span>
+            AI co-pilot for{" "}
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">recruiter phone screens</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
-            A live co-pilot for recruiters. It preps the call, fills the IC sheet as you talk and writes the summary.
+            Writes the call script from the JD and resume, fills the IC sheet from the live call, and writes the summary and status.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/app" className="btn-primary px-5 py-2.5">Try the demo</Link>
@@ -45,7 +45,7 @@ export default function Home() {
       {/* stats */}
       <section className="border-y border-line bg-paper">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <p className="text-center text-sm text-muted">What I saw doing 8 real screens in Part 1</p>
+          <p className="text-center text-sm text-muted">Observed in 8 screens I did in Part 1</p>
           <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
             {STATS.map(([n, t]) => (
               <div key={t} className="bg-white p-6">
@@ -59,8 +59,8 @@ export default function Home() {
 
       {/* features */}
       <section className="mx-auto max-w-6xl px-4 py-20">
-        <p className="label">Product</p>
-        <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">One tab instead of four.</h2>
+        <p className="label">Features</p>
+        <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">What it does</h2>
         <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(([t, b]) => (
             <div key={t} className="bg-white p-6">
@@ -76,20 +76,20 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-2">
           <div>
             <p className="text-xs font-medium text-indigo-300">Design choice</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">A co-pilot, not a voice bot.</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Why assist the caller instead of an AI voice call</h2>
           </div>
           <div className="space-y-5 text-[15px] text-white/70">
             <p>Candidates asked questions back on every call. A human builds that trust. The slow part was the admin around the call.</p>
             <p><span className="text-white">Quote or nothing:</span> every AI answer cites the transcript, and code checks it.</p>
-            <p><span className="text-white">Rules in code:</span> hike %, CTC and statuses are exact, not guessed by the model.</p>
+            <p><span className="text-white">Rules in code:</span> hike %, CTC and the status rules are exact code, not guessed by the model.</p>
           </div>
         </div>
       </section>
 
       {/* architecture */}
       <section className="mx-auto max-w-6xl px-4 py-20">
-        <p className="label">Architecture</p>
-        <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Event-driven agents, one write to every system.</h2>
+        <p className="label">Target architecture</p>
+        <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Production design</h2>
         <div className="card mt-8 overflow-x-auto p-4">
           <div className="min-w-[860px]"><Architecture /></div>
         </div>
@@ -98,7 +98,7 @@ export default function Home() {
 
       <section className="border-t border-line bg-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-14">
-          <h2 className="text-2xl font-semibold tracking-tight">See it on a real screen.</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Demo and docs</h2>
           <div className="flex gap-3">
             <Link href="/app" className="btn-primary px-5 py-2.5">Open the app</Link>
             <Link href="/doc" className="btn-ghost px-5 py-2.5">PRD &amp; design</Link>
@@ -132,7 +132,7 @@ function ProductPreview() {
           <p><b className="text-ink">Candidate:</b> 60 days officially. I can try to get it down to 45.</p>
           <p><b className="text-ink">Recruiter:</b> Current CTC, fixed and variable?</p>
           <p><b className="text-ink">Candidate:</b> 22 fixed and 2 variable. No ESOPs.</p>
-          <div className="mt-3 rounded-lg bg-ink px-3 py-2 font-sans text-xs text-white">Ask next: “Any offers in hand?”</div>
+          <div className="mt-3 rounded-lg bg-ink px-3 py-2 font-sans text-xs text-white">Say next: “Any offers in hand?”</div>
         </div>
         <ul className="divide-y divide-line rounded-lg border border-line text-sm">
           {rows.map(([k, v, ok]) => (

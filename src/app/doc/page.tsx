@@ -75,10 +75,9 @@ export default function Doc() {
         </p>
         <div className="mt-5 flex gap-3">
           <Link href="/app" className="btn-primary">Open the app</Link>
-          <a href="https://github.com/harshxtanwar/weekday-ai-recruiter" className="btn-ghost">GitHub</a>
         </div>
 
-        <Sec id="problem" n={1} title="The call is easy. Everything around it isn't." kicker="From 8 screens I did in Part 1">
+        <Sec id="problem" n={1} title="Problem" kicker="Observed in 8 screens I did in Part 1">
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
             {[["4 tools", "open for every call"], ["2×", "same data typed twice"], ["5 of 8", "crossed a 30% hike"], ["0", "checks on what callers write"]].map(([n, t]) => (
               <div key={t} className="bg-white p-5"><div className="text-2xl font-semibold">{n}</div><div className="text-sm text-muted">{t}</div></div>
@@ -106,7 +105,7 @@ export default function Doc() {
             ]}
           />
           <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
-            <div className="card p-4"><b>Why a co-pilot, not a voice bot.</b> <span className="text-neutral-700">Candidates ask questions back and need a human. The slow, error-prone part is the admin, so automate that.</span></div>
+            <div className="card p-4"><b>Why assist the caller, not an AI voice call.</b> <span className="text-neutral-700">Candidates ask questions back and need a human. The slow, error-prone part is the admin, so automate that.</span></div>
             <div className="card p-4"><b>Out of v1.</b> <span className="text-neutral-700">AI calling, Exotel, writing to the real dashboard/Airtable, login.</span></div>
           </div>
         </Sec>
@@ -134,7 +133,7 @@ export default function Doc() {
         </Sec>
 
         <Sec id="lld" n={6} title="Low-level design" kicker="how the code is organised">
-          <Diagram min={900}><ClassDiagram /></Diagram>
+          <Diagram min={1100}><ClassDiagram /></Diagram>
           <ul className="mt-4 space-y-1 text-sm text-neutral-700">
             <li>• <b>Routes are thin.</b> They parse input and call one service method.</li>
             <li>• <b>Services hold the use cases.</b> Repositories own SQL. Only <code>ScreeningAI</code> talks to Claude.</li>

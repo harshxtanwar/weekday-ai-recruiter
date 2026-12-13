@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 // Demo has no login: admin mode is a cookie the header toggle flips.
@@ -12,6 +12,12 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
+export function setAdmin(on: boolean) {
+  if (read() === on) return;
+  document.cookie = `${KEY}=${on ? 1 : 0}; path=/; max-age=31536000`;
+  listeners.forEach((l) => l());
+}
+
 export function useAdmin(): boolean {
   return useSyncExternalStore(subscribe, read, () => false);
 }
@@ -19,11 +25,12 @@ export function useAdmin(): boolean {
 export function AdminToggle() {
   const admin = useAdmin();
   const router = useRouter();
+  const path = usePathname();
   const flip = () => {
-    document.cookie = `${KEY}=${admin ? 0 : 1}; path=/; max-age=31536000`;
-    listeners.forEach((l) => l());
-    router.push(admin ? "/app" : "/app/admin");
-    router.refresh();
+    setAdmin(!admin);
+    // Switch between the caller queue and the team view; elsewhere, stay on the page.
+    if (path === "/app" || path === "/app/admin" || path === "/") router.push(admin ? "/app" : "/app/admin");
+    else router.refresh();
   };
   return (
     <button onClick={flip} className="flex items-center gap-2 text-sm text-muted hover:text-ink" aria-pressed={admin}>

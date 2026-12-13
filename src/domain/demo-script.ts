@@ -18,7 +18,7 @@ export const DEMO_TRANSCRIPT_LINES = [
   "Candidate: Around 40.",
   "Recruiter: That's quite a jump, any reason?",
   "Candidate: Because it's a tech lead role, the responsibility is much higher, and I'm underpaid right now compared to market.",
-  "Recruiter: Fair. The JD asks for 6 plus years and leading engineers. You have about two and a half years. How do you see that?",
+  "Recruiter: Fair. The JD asks for 6 plus years and leading engineers. You have about a year and a half full-time. How do you see that?",
   "Candidate: I know I'm early. I have mentored two interns and I own the batch processing pipeline end to end. I'm a fast learner, LeetCode Knight and all.",
   "Recruiter: How many engineers have you directly led?",
   "Candidate: Formally none, I mentored two interns for about six months.",

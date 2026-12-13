@@ -1,4 +1,4 @@
-import { STATUSES, type Answers, type Status } from "@/domain/ic";
+import { STATUSES, sopStatus, type Answers, type Status } from "@/domain/ic";
 import type { CandidateRepository } from "../repositories/CandidateRepository";
 import type { EventLog } from "../repositories/EventLog";
 import type { JobRepository } from "../repositories/JobRepository";
@@ -71,7 +71,9 @@ export class CandidateService {
 
   async summarize(id: number) {
     const c = await this.load(id);
-    const s = await this.ai.summarize(c.job, { text: c.resume_text, path: c.resume_path }, c.prep, c.answers ?? {}, c.transcript ?? "", c.resume_shared, c.prior_ic);
+    const ai = await this.ai.summarize(c.job, { text: c.resume_text, path: c.resume_path }, c.prep, c.answers ?? {}, c.transcript ?? "", c.resume_shared, c.prior_ic);
+    // The model judges fit; the status follows the SOP in code. Incomplete IC → no status change suggested.
+    const s = { ...ai, suggestedStatus: sopStatus(c.answers ?? {}, c.resume_shared, ai.suggestedStatus === "Not interested") };
     await this.candidates.setSummary(id, s);
     await this.events.log(id, "summary", `Summary written · fit ${s.fitScore}`);
     return s;

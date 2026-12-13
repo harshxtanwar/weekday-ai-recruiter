@@ -45,7 +45,7 @@ export class CandidateRepository {
 
   async attachResume(id: number, path: string, source: string, receivedAt: Date) {
     await sql()`update candidates set resume_path = ${path}, resume_text = null, resume_source = ${source},
-      resume_received_at = ${receivedAt.toISOString()}, resume_shared = true, prep = null, updated_at = now() where id = ${id}`;
+      resume_received_at = ${receivedAt.toISOString()}, resume_shared = true, updated_at = now() where id = ${id}`;
   }
 
   async setStatus(id: number, status: Status) {

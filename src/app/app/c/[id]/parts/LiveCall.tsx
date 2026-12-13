@@ -9,7 +9,7 @@ export function LiveCall({ s }: { s: ScreenState }) {
   const live = s.listening || s.demoRunning;
   const p = s.c.prep;
   const steps = p?.talkTrack ?? [];
-  const next = p && s.callStarted ? steps[currentStep(trackProgress(p, s.answers))] : null;
+  const next = p && s.callStarted ? steps[currentStep(trackProgress(p, s.answers, s.c.job.extra_questions))] : null;
 
   return (
     <Panel

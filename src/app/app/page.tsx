@@ -13,6 +13,7 @@ export default function QueuePage() {
         <div>
           <p className="label">Caller · {CURRENT_CALLER}</p>
           <h1 className="text-3xl font-semibold tracking-tight">My call queue</h1>
+          <p className="mt-1 text-sm text-muted">Candidates who replied “interested”. Each call collects the 15-question IC (info call) for the client.</p>
         </div>
         <Link href="/app/new" className="btn-primary">+ Add candidate</Link>
       </div>
@@ -57,7 +58,7 @@ async function Queue() {
                   return (
                     <tr key={c.id} className="border-b border-line last:border-0 hover:bg-neutral-50">
                       <td className="px-4 py-3">
-                        <div className="font-medium">{c.name}</div>
+                        <Link href={`/app/c/${c.id}`} className="font-medium hover:underline">{c.name}</Link>
                         <div className="truncate text-xs text-muted">{c.caller_notes ?? c.phone}</div>
                       </td>
                       <td className="truncate px-4 py-3 text-neutral-700">{c.company} · {c.role}</td>

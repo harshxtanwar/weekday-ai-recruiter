@@ -23,7 +23,7 @@ const STEPS: Step[] = [
   { n: 5, title: "Queue", l1: "Assigned to a caller:", l2: "To be called", owner: "v1" },
   { n: 6, title: "Resume arrives", l1: "Emailed resume matched", l2: "and attached by the agent", owner: "v1" },
   { n: 7, title: "Prep", l1: "JD × resume → opener,", l2: "probes, gap question", owner: "v1" },
-  { n: 8, title: "Live call", l1: "Record + transcribe, IC", l2: "fills itself, “Ask next”", owner: "v1" },
+  { n: 8, title: "Live call", l1: "Record + transcribe, IC", l2: "fills itself, “Say next”", owner: "v1" },
   { n: 9, title: "Wrap-up", l1: "Fit, flags, status,", l2: "write-up ready to paste", owner: "v1" },
   { n: 10, title: "AM → client", l1: "AM reviews summary,", l2: "sends profile to client", owner: "next" },
 ];
@@ -100,7 +100,7 @@ export function HLD() {
       <text x={360} y={46} fontSize={13} fontWeight={700} fill={INK}>Vercel · one Next.js app (stateless)</text>
       <Box x={360} y={64} w={390} h={96} title="Pages (React Server Components)" lines={["/app queue · /app/c/[id] workspace · /app/new", "Read Postgres directly on the server"]} />
       <Box x={360} y={176} w={390} h={124} title="API route handlers (serverless functions)" lines={["candidates · prep · extract · summary · call", "recordings · resume · inbound/email", "Each request is independent: scales by", "running more function instances"]} />
-      <Box x={360} y={316} w={390} h={118} title="lib/ (business logic)" lines={["ai.ts: 3 Claude calls, schemas, quote check", "ic.ts: IC template, hike %, write-up (no AI)", "inbound.ts: resume agent · db.ts · files.ts"]} />
+      <Box x={360} y={316} w={390} h={118} title="server/ + domain/ (business logic)" lines={["services: CandidateService, ScreeningAI (Claude),", "ResumeAgent, MetricsService · repositories (SQL)", "domain: IC rules, quote check (pure, tested)"]} />
 
       {/* data */}
       <Box x={840} y={40} w={240} h={120} title="Neon Postgres" lines={["jobs · candidates", "recordings · events", "serverless, pooled"]} />
@@ -132,12 +132,12 @@ const MSGS: { from: number; to: number; t: string }[] = [
   { from: 0, to: 0, t: "Start call: mic → Web Speech transcript + MediaRecorder" },
   { from: 0, to: 1, t: "POST /call {started}" },
   { from: 1, to: 3, t: "insert event call_started" },
-  { from: 0, to: 1, t: "every 20s: POST /extract {transcript, answers}" },
+  { from: 0, to: 1, t: "every 20s: POST /extract {transcript}" },
   { from: 1, to: 2, t: "JD + IC fields + transcript → JSON (value + quote)" },
   { from: 2, to: 1, t: "answers with verbatim quotes" },
   { from: 1, to: 1, t: "code: quote in transcript? else ‘unverified’ · human edits win" },
   { from: 1, to: 3, t: "save transcript + answers" },
-  { from: 1, to: 0, t: "IC sheet updates · ‘Ask next’ · missing list" },
+  { from: 1, to: 0, t: "IC sheet updates · ‘Say next’ · missing list" },
   { from: 0, to: 1, t: "End call: POST /recordings (audio) + /call {ended}" },
   { from: 1, to: 3, t: "audio → Blob, row → recordings, event" },
   { from: 0, to: 1, t: "Wrap up: POST /summary" },
@@ -216,7 +216,7 @@ export function ClassDiagram() {
     { x: 675, y: 270, w: 140, name: "RecordingRepo", kind: "", methods: ["create()", "forCandidate()"] },
     { x: 830, y: 270, w: 120, name: "FileStore", kind: "", methods: ["save()  read()", "respond()"] },
   ];
-  const domain: Cls = { x: 970, y: 120, w: 170, name: "domain/ (pure)", kind: "no I/O", methods: ["ic.ts: template,", " hikePercent, SOP rules", "evidence.ts: quote check", "talk-track.ts: progress", "→ unit tested"] };
+  const domain: Cls = { x: 966, y: 120, w: 184, name: "domain/ (pure)", kind: "no I/O", methods: ["ic.ts: template,", " hikePercent, SOP rules", "evidence.ts: quote check", "talk-track.ts: progress", "→ unit tested"] };
   return (
     <svg viewBox="0 0 1160 420" className="h-auto w-full" role="img" aria-label="Code structure: routes, services, repositories, domain">
       <Arrows />
@@ -241,7 +241,6 @@ export function ClassDiagram() {
       ))}
       <line x1={545} y1={300 + 40} x2={545} y2={370} stroke={LINE} markerEnd="url(#ah)" />
       <line x1={890} y1={330} x2={730} y2={370} stroke={LINE} markerEnd="url(#ah)" />
-      <line x1={545} y1={222} x2={890} y2={370} stroke={LINE} strokeDasharray="4 3" markerEnd="url(#ah)" />
       <text x={1150} y={412} fontSize={10} fill={MUTED} textAnchor="end">container.ts wires every class once (dependency injection)</text>
     </svg>
   );

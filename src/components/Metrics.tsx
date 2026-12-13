@@ -21,7 +21,7 @@ export function CallerCards({ m }: { m: CallerDay }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <Card label="Queue today" value={`${m.attempted} / ${m.assigned}`} sub={`candidates attempted · ${m.connected} picked up`} pct={m.assigned ? (m.attempted / m.assigned) * 100 : 0} good={m.attempted === m.assigned} />
-      <Card label="Converted" value={`${m.conversion}%`} sub={`${m.converted} of ${m.assigned} complete or resume FU · target ${CONVERSION_TARGET}%`} pct={(m.conversion / CONVERSION_TARGET) * 100} good={m.conversion >= CONVERSION_TARGET} />
+      <Card label="Converted" value={`${m.conversion}%`} sub={`${m.converted} of ${m.assigned} complete or awaiting resume · target ${CONVERSION_TARGET}%`} pct={(m.conversion / CONVERSION_TARGET) * 100} good={m.conversion >= CONVERSION_TARGET} />
       <Card label="Dials" value={`${m.dials}`} sub={`target ${DAILY_DIAL_TARGET} per day`} pct={(m.dials / DAILY_DIAL_TARGET) * 100} good={m.dials >= DAILY_DIAL_TARGET} />
       <Card label="Wrap-up time" value={m.avgWrapupSec != null ? `${m.avgWrapupSec}s` : "—"} sub="hang-up → status set" />
     </div>

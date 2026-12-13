@@ -27,7 +27,7 @@ export function IcSheet({ s, caller }: { s: ScreenState; caller: string }) {
   const filled = [...required].filter((k) => a[k]?.value).length;
   const hike = hikePercent(a);
   const hikeHigh = hike ? Math.max(...hike) > 30 : false;
-  const text = renderWriteUp({ date: new Date(), recruiter: caller, company: s.c.job.company, answers: a, resumeShared: s.c.resume_shared, extraQuestions: s.c.job.extra_questions });
+  const text = renderWriteUp({ date: new Date(), recruiter: caller, company: s.c.job.company, answers: a, resumeShared: s.c.resume_shared, extraQuestions: s.extraQuestions });
 
   return (
     <Panel title="IC sheet" right={<Tabs value={tab} onChange={setTab} options={[["sheet", `Sheet · ${filled}/${required.size}`], ["paste", "Paste into dashboard"]]} />}>

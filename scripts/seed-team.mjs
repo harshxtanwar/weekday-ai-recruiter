@@ -171,7 +171,7 @@ export const TEAM = [
   { caller: "Rakesh", name: "Tanvi Joshi", status: "To be called", resume: resume("Tanvi Joshi", "Senior Engineer, Fintribe"), dials: 0 },
 
   /* ---------------- Ananya: behind on dials ---------------- */
-  { caller: "Ananya", name: "Ishaan Chopra", status: "First follow up", resume: resume("Ishaan Chopra", "Lead Engineer, Paynest"), dials: 1, notes: "DNP" },
+  { caller: "Ananya", name: "Ishaan Chopra", status: "First follow up", resume: resume("Ishaan Chopra", "Lead Engineer, Paynest"), dials: 1, notes: "No answer" },
   { caller: "Ananya", name: "Harish Kumar", status: "Not interested", resume: resume("Harish Kumar", "Senior Engineer, Walletly"), dials: 1, connected: true, notes: "Joined elsewhere last week" },
   { caller: "Ananya", name: "Lakshmi Narayan", status: "To be called", resume: resume("Lakshmi Narayan", "Senior Engineer, Credora"), dials: 0 },
   { caller: "Ananya", name: "Varun Sethi", status: "To be called", resume: resume("Varun Sethi", "Engineering Lead, Paybright"), dials: 0 },
