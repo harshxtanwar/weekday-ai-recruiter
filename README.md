@@ -12,7 +12,7 @@ Built for the Weekday founder's office work trial (Part 2: "Build an AI recruite
 |---|---|
 | Take a JD + resume (PDF or text) | `/app/new`; resumes also arrive by email (resume agent) |
 | Personalised questions: 15 IC + role-specific + one gap/oddity | Call brief tab + IC sheet |
-| Help run the screen | Live call co-pilot: records, transcribes, fills the IC sheet every 20s, shows "Ask next" and what's missing |
+| Help run the screen | Live call co-pilot: records, transcribes, shows "Say next"; when the call ends, one AI pass fills the IC sheet for the caller to check |
 | Structured summary vs JD | Fit score, green/red flags, next step, suggested status, write-up in the team's exact format |
 | Recruiter view | Queue grouped by status, daily targets (40 dials, 80% conversion) |
 
@@ -61,5 +61,5 @@ npm test                         # 15 unit tests
 1. Exotel recording webhook → server-side Hinglish STT (both speakers).
 2. Sync layer: write-up + structured fields + Airtable status in one write.
 3. Follow-up agent (FU1 → FU2 → final) with WATI templates.
-4. Cost: send only new transcript lines, small model for live fill → target < ₹5/call.
+4. Cost: one post-call AI pass instead of live refreshes; Sonnet for every step → ~₹6/screen.
 5. Eval set from audited calls; SSO and roles; PII redaction.

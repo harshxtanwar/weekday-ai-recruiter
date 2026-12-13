@@ -7,13 +7,13 @@ const TRIGGERS: Box[] = [
   { x: 20, y: 70, w: 220, h: 58, title: "Candidate replies", icon: "mail", tone: "ext", sub: "email (built) / WhatsApp", built: true },
   { x: 20, y: 146, w: 220, h: 58, title: "Assigned to a caller", icon: "queue", tone: "client", sub: "status → To be called", built: true },
   { x: 20, y: 222, w: 220, h: 58, title: "Click-to-call", icon: "phone", tone: "client", sub: "Exotel / browser mic", built: true },
-  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", icon: "clock", tone: "next", sub: "FU cadence · EOD resume sweep" },
+  { x: 20, y: 298, w: 220, h: 58, title: "Scheduler", icon: "clock", tone: "next", sub: "resume sweep · follow-ups" },
 ];
 const AGENTS: Box[] = [
-  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", icon: "file", tone: "app", sub: "find newest attachment, PDF, attach", built: true },
-  { x: 420, y: 112, w: 250, h: 58, title: "Prep agent", icon: "list", tone: "app", sub: "JD × resume → gap + role questions", built: true },
-  { x: 420, y: 184, w: 250, h: 58, title: "Live extraction agent", icon: "ai", tone: "app", sub: "transcript → IC fields + quotes", built: true },
-  { x: 420, y: 256, w: 250, h: 58, title: "Summary & SOP rules", icon: "check", tone: "app", sub: "fit, flags, hike %, status, diffs", built: true },
+  { x: 420, y: 40, w: 250, h: 58, title: "Resume agent", icon: "file", tone: "app", sub: "newest resume in replies → attach", built: true },
+  { x: 420, y: 112, w: 250, h: 58, title: "Call script agent", icon: "list", tone: "app", sub: "JD + resume → questions, gaps", built: true },
+  { x: 420, y: 184, w: 250, h: 58, title: "IC fill agent", icon: "ai", tone: "app", sub: "after the call: answers + quotes", built: true },
+  { x: 420, y: 256, w: 250, h: 58, title: "Summary + SOP rules", icon: "check", tone: "app", sub: "fit, flags, hike %, status", built: true },
   { x: 420, y: 328, w: 250, h: 58, title: "Follow-up agent", icon: "send", tone: "app", sub: "WATI templates, reschedules" },
 ];
 const OUTPUTS: Box[] = [
@@ -53,17 +53,18 @@ export default function Architecture() {
   const busX = 280, busW = 100, busY = 60, busH = 306;
   const syncX = 710, syncW = 110;
   return (
-    <svg viewBox="0 0 1100 495" className="h-auto w-full" role="img" aria-label="System design of the AI recruiter backend">
+    <svg viewBox="0 0 1100 590" className="h-auto w-full" role="img" aria-label="System design of the AI recruiter backend">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af" />
         </marker>
       </defs>
 
-      <text x={20} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">TRIGGERS</text>
-      <text x={busX} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">EVENTS</text>
-      <text x={420} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">AGENTS (CLAUDE)</text>
-      <text x={860} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#6b7280">SYSTEMS OF RECORD</text>
+      <text x={20} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#4f46e5">1 · TRIGGERS</text>
+      <text x={busX} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#4f46e5">2 · QUEUE</text>
+      <text x={420} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#4f46e5">3 · AGENTS</text>
+      <text x={710} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#4f46e5">4 · SYNC</text>
+      <text x={860} y={30} fontSize={12} fontWeight={600} letterSpacing={1.5} fill="#4f46e5">5 · SYSTEMS OF RECORD</text>
 
       {/* event bus */}
       <rect x={busX} y={busY} width={busW} height={busH} rx={14} fill="#0a0a0a" />
@@ -96,6 +97,27 @@ export default function Architecture() {
       <text x={40} y={481} fontSize={12} fill="#6b7280">built in the prototype</text>
       <rect x={200} y={470} width={14} height={14} rx={3} fill="#fff" stroke="#d1d5db" strokeDasharray="4 3" />
       <text x={220} y={481} fontSize={12} fill="#6b7280">next 2 weeks</text>
+
+      {/* one-liners per column */}
+      {[
+        ["Triggers", "What starts work: a reply,", "a call, a schedule"],
+        ["Queue", "Holds every event, so none", "is lost if a step fails"],
+        ["Agents", "One Claude agent per job,", "each with its own checks"],
+        ["Sync layer", "Writes each result once", "to every system"],
+        ["Systems of record", "Where the team already", "works today"],
+      ].map(([t, a, b], i) => {
+        const w = 1060 / 5 - 8, x = 20 + i * (w + 10);
+        return (
+          <g key={t}>
+            <rect x={x} y={500} width={w} height={74} rx={10} fill="#eef2ff" />
+            <circle cx={x + 18} cy={520} r={10} fill="#4f46e5" />
+            <text x={x + 18} y={524} fontSize={11} fontWeight={700} fill="#fff" textAnchor="middle">{i + 1}</text>
+            <text x={x + 36} y={524} fontSize={12.5} fontWeight={700} fill="#0a0a0a">{t}</text>
+            <text x={x + 14} y={546} fontSize={11.5} fill="#312e81">{a}</text>
+            <text x={x + 14} y={562} fontSize={11.5} fill="#312e81">{b}</text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

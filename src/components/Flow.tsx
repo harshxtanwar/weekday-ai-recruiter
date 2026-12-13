@@ -7,8 +7,8 @@ const STEPS: Step[] = [
   { icon: "briefcase", title: "Client shares a JD", text: "Portal, LinkedIn or email" },
   { icon: "search", title: "Find candidates", text: "AI search over Weekday's database" },
   { icon: "send", title: "Outreach", text: "Email + WhatsApp sequences" },
-  { icon: "chat", title: "“Interested”", text: "Candidate replies; resume often missing", manual: true, pilot: "Resume agent" },
-  { icon: "phone", title: "Phone screen", text: "Caller asks 15 IC questions, ~7 min", manual: true, pilot: "Call script + live fill" },
+  { icon: "chat", title: "“Interested”", text: "Candidate replies; resume often missing", manual: true, pilot: "Resume agent, scheduled" },
+  { icon: "phone", title: "Phone screen", text: "Caller asks 15 IC questions, ~7 min", manual: true, pilot: "Call script, then IC fill" },
   { icon: "list", title: "Write-up", text: "Typed into dashboard and Airtable", manual: true, pilot: "Summary, status, QA" },
   { icon: "user", title: "To the client", text: "AM reviews and sends the profile" },
 ];
@@ -26,13 +26,13 @@ export function StoryFlow({ mode }: { mode: "today" | "pilot" }) {
             className={`relative flex flex-col rounded-xl border p-3 ${on ? "border-gold bg-gold-soft" : flag ? "border-amber-300 bg-amber-50" : "border-line bg-white"}`}
           >
             <div className="flex items-center justify-between">
-              <IconTile name={s.icon} tone={on ? "app" : flag ? "data" : "next"} size={28} />
+              <IconTile name={s.icon} tone={on ? "app" : flag ? "data" : "next"} size={32} />
               <span className="font-mono text-[11px] text-muted">{i + 1}</span>
             </div>
-            <div className="mt-2 text-[13px] font-semibold leading-tight">{s.title}</div>
-            <p className="mt-1 text-xs leading-snug text-neutral-600">{s.text}</p>
-            {flag && <span className="mt-auto pt-2 text-[11px] font-medium text-amber-700">Manual</span>}
-            {on && <span className="mt-auto pt-2 text-[11px] font-semibold text-gold">{s.pilot}</span>}
+            <div className="mt-3 text-[15px] font-semibold leading-tight">{s.title}</div>
+            <p className="mt-1 text-[13px] leading-snug text-neutral-600">{s.text}</p>
+            {flag && <span className="mt-auto pt-2 text-xs font-medium text-amber-700">Manual</span>}
+            {on && <span className="mt-auto pt-2 text-xs font-semibold text-gold">{s.pilot}</span>}
           </li>
         );
       })}

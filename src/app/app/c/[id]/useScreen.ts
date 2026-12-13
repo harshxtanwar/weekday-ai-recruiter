@@ -19,8 +19,6 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-const EXTRACT_EVERY_MS = 20_000;
-
 /** All state and actions for one candidate screen. Components only render. */
 export function useScreen(initial: Screen) {
   const [c, setC] = useState<Screen>(initial);
@@ -32,6 +30,9 @@ export function useScreen(initial: Screen) {
   const [listening, setListening] = useState(false);
   const [demoRunning, setDemoRunning] = useState(false);
   const [speed, setSpeed] = useState(1.5);
+  /** Script steps the caller ticked during the call (no AI runs while the call is live). */
+  const [ticked, setTicked] = useState<number[]>([]);
+  const tick = (i: number) => setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]));
 
   const base = `/api/candidates/${initial.id}`;
   const rec = useRef<SpeechRec>(null);
@@ -143,12 +144,6 @@ export function useScreen(initial: Screen) {
     await api(`${base}/recordings`, { method: "POST", body: fd }).catch((e) => setError(e.message));
   };
 
-  useEffect(() => {
-    if (!listening && !demoRunning) return;
-    const t = setInterval(extract, EXTRACT_EVERY_MS);
-    return () => clearInterval(t);
-  }, [listening, demoRunning, extract]);
-
   async function startCall() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return setError("Live transcription needs Chrome or Edge. You can paste a transcript instead.");
@@ -209,6 +204,7 @@ export function useScreen(initial: Screen) {
   async function playDemo() {
     setTranscript("");
     setAnswers({});
+    setTicked([]);
     lastExtracted.current = "";
     setDemoRunning(true);
     const a = new Audio("/demo/demo-call.m4a");
@@ -272,7 +268,7 @@ export function useScreen(initial: Screen) {
 
   return {
     c, answers, transcript, setTranscript, interim, busy, error, listening, demoRunning, speed, setSpeed,
-    callStarted, hasResume, extraQuestions,
+    callStarted, hasResume, extraQuestions, ticked, tick,
     prep, extract, summarize, audit, editAnswer, editExtra, setStatus, saveTranscript,
     startCall, endCall, playDemo, skipDemo, simulateEmail,
   };

@@ -10,7 +10,7 @@ const STATS = [
 
 const FEATURES = [
   ["Call script", "Generated from the JD and resume: the 15 IC questions, client questions and one gap question, in order."],
-  ["Live IC sheet", "The call is transcribed in the browser. Answers fill in every 20 s, each with the quote it came from."],
+  ["IC sheet after the call", "The call is transcribed in the browser. When it ends, one AI pass fills every answer with the quote it came from; the caller checks it."],
   ["Missed questions", "Shows the next question to ask and lists anything not covered before the call ends."],
   ["Summary", "Fit score against the JD, flags, hike %, SOP status, and the write-up in the dashboard template."],
   ["Resume by email", "An emailed resume is matched to the candidate by address and attached; the status updates."],

@@ -38,7 +38,7 @@ function Script({ s, caller }: { s: ScreenState; caller: string }) {
   if (!p) return s.busy === "prep" ? <Thinking text="Reading the resume against the JD… (about 20 s)" /> : <button onClick={s.prep} className="btn-gold">Write the call script</button>;
 
   const steps = p.talkTrack ?? [];
-  const states = trackProgress(p, s.answers, s.c.job.extra_questions);
+  const states = trackProgress(p, s.answers, s.c.job.extra_questions).map((st, i) => (s.ticked.includes(i) ? "done" : st));
   const now = s.callStarted ? currentStep(states) : -1;
 
   return (
@@ -52,7 +52,7 @@ function Script({ s, caller }: { s: ScreenState; caller: string }) {
       <ol className="space-y-1">
         <Step n={0} state={s.callStarted ? "done" : "todo"} active={!s.callStarted} text={p.opener.replace(/\{caller\}|<[^>]*>/gi, caller)} />
         {steps.map((st, i) => (
-          <Step key={i} n={i + 1} state={states[i]} active={i === now} text={st.say} />
+          <Step key={i} n={i + 1} state={states[i]} active={i === now} text={st.say} onClick={s.callStarted ? () => s.tick(i) : undefined} />
         ))}
       </ol>
       <button onClick={s.prep} disabled={!!s.busy} className="text-xs text-muted hover:text-ink">↻ Rewrite script</button>
@@ -60,10 +60,10 @@ function Script({ s, caller }: { s: ScreenState; caller: string }) {
   );
 }
 
-function Step({ n, text, state, active }: { n: number; text: string; state: "done" | "partial" | "todo"; active: boolean }) {
+function Step({ n, text, state, active, onClick }: { n: number; text: string; state: "done" | "partial" | "todo"; active: boolean; onClick?: () => void }) {
   const dot = state === "done" ? "bg-emerald-500 text-white" : state === "partial" ? "bg-amber-400 text-white" : "bg-neutral-100 text-muted";
   return (
-    <li className={`flex gap-3 rounded-lg p-2 ${active ? "bg-gold-soft ring-1 ring-gold/30" : ""} ${state === "done" && !active ? "opacity-60" : ""}`}>
+    <li onClick={onClick} className={`flex gap-3 rounded-lg p-2 ${onClick ? "cursor-pointer hover:bg-neutral-50" : ""} ${active ? "bg-gold-soft ring-1 ring-gold/30" : ""} ${state === "done" && !active ? "opacity-60" : ""}`}>
       <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${dot}`}>{state === "done" ? "✓" : n}</span>
       <span className="leading-relaxed">{text}</span>
     </li>

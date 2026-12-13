@@ -11,7 +11,8 @@ import { FileStore } from "../storage/FileStore";
 type Resume = { text?: string | null; path?: string | null };
 type Effort = "low" | "medium" | "high";
 
-const MODEL = "claude-opus-5-5";
+/** Sonnet: half the price of Opus; quality is enough for structured extraction and summaries. */
+const MODEL = "claude-sonnet-5-5";
 
 const SYSTEM = `You are the AI co-pilot for Weekday's Recruiter Phone Screening (RPS) team in India.
 Callers phone candidates who replied "interested" to an outreach campaign, collect a fixed set of "IC" (info call)
