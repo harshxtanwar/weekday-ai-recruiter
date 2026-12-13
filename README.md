@@ -31,7 +31,7 @@ writes the summary and status, attaches resumes that arrive by email, and lets a
 
 | Flow | Where | What to do |
 |---|---|---|
-| Live call co-pilot | `/app` → **Arjun Rathore** | **▶ Play demo call** (real audio + synced transcript). When it ends the IC sheet fills; click **Wrap up the call**. |
+| Live call co-pilot | `/app` → **Arjun Rathore** | **▶ Play demo call** (real audio + synced transcript). When it ends, the IC sheet fills and the summary for the account manager (fit score, red flags, next step, status) appears at the top of the sheet. |
 | Your own call | any "To be called" candidate | **Write the call script** → **Start call** (Chrome, mic) → **End call**. The sheet fills from the whole call. |
 | Real calls | `/app` → *Completed all info* | 8 calls from the work trial, de-identified: transcript, IC sheet with quotes, AM summary, fit score. |
 | Resume agent | `/app` → **Rohan Kapoor** | **Simulate the candidate's email**: the agent matches the sender and attaches the PDF. |
@@ -76,7 +76,7 @@ Screenpilot takes over steps 4-6. The caller still makes the call (candidates as
 | Resume agent | Every reply (email webhook) + a sweep over every "Resume follow up" profile | `ResumeAgent.handle()`, `ResumeAgent.sweep()` |
 | Call script | Caller clicks *Write the call script* (or *Add & prep the call*) | `CandidateService.prep()` → `ScreeningAI.prep()` |
 | IC fill | The call ends (after the browser delivers the last words) | `CandidateService.extract()` → `ScreeningAI.extract()` → `evidence.mergeExtracted()` |
-| Wrap-up | Caller clicks *Wrap up the call* | `CandidateService.summarize()` → `sopStatus()` |
+| Summary | Automatically, right after the IC fill (or *Update summary* after edits) | `CandidateService.summarize()` → `sopStatus()` |
 | QA check | Admin clicks *Check against the call* | `CandidateService.audit()` → `ScreeningAI.audit()` |
 
 ### 5. AI cost per candidate
@@ -150,7 +150,7 @@ Indexes: `candidates(caller, status)`, `candidates(lower(email))` for the resume
 1. **Before the call.** `POST /prep`: Claude reads the JD and the resume PDF and returns a snapshot, career gaps with dates, client questions and a numbered talk track. Saved on the candidate.
 2. **During the call.** No AI. The browser transcribes and records; the caller ticks off script steps ("Say next" → *Done*).
 3. **Call ends.** The recording is uploaded (`POST /recordings`). Once the browser delivers the final words, `POST /extract` sends the whole transcript; Claude returns each answer with the verbatim quote it came from. Code checks every quote is really in the transcript (else it is flagged "unverified") and never overwrites what the caller typed. The caller checks the sheet.
-4. **Wrap-up.** `POST /summary`: fit score against the JD, green and red flags, next step. The status is decided by `sopStatus()` in code, not by the model; an event is logged for the metrics.
+4. **Summary (automatic).** Right after the IC fill, `POST /summary`: fit score against the JD, green and red flags, next step. The status is decided by `sopStatus()` in code, not by the model; an event is logged for the metrics.
 
 ---
 
@@ -179,7 +179,7 @@ All routes are under `src/app/api`. JSON in, JSON out; errors are `{ error }` wi
 
 ## AI: prompts, guardrails, cost
 
-**Calls per candidate:** 3, none during the call: call script (before), IC fill (after), summary (wrap-up). Admin QA is a fourth, on demand.
+**Calls per candidate:** 3, none during the call: call script (before), IC fill (after), summary (right after). Admin QA is a fourth, on demand.
 
 **Guardrails**
 - *Quote or nothing:* every answer must carry the words it came from; code checks the quote is in the transcript and flags it if not.

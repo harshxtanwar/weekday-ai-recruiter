@@ -1,104 +1,62 @@
 "use client";
 
+import { useState } from "react";
+
 import { AiCostTable } from "@/components/AiCost";
-import { FitBadge, StatusChip } from "@/components/StatusChip";
-import { IC_QUESTIONS, requiredKeys, shortLabel } from "@/domain/ic";
+import { shortLabel } from "@/domain/ic";
 import type { ScreenState } from "../useScreen";
-import { Panel, Thinking, fmtDur, fmtTime } from "./ui";
+import { Panel, fmtDur, fmtTime } from "./ui";
 
-/** After the call: what's missing, the AI summary and the suggested status. */
-export function WrapUp({ s }: { s: ScreenState }) {
-  const sum = s.c.summary;
-  const missing = requiredKeys(s.answers).filter((k) => !s.answers[k]?.value);
-  const missingExtras = s.c.job.extra_questions.filter((q) => !s.answers.extra?.[q]?.value);
-  const live = s.listening || s.demoRunning;
+/** Recordings and activity, as one compact strip above the call screen. */
+export function CallStrip({ s }: { s: ScreenState }) {
+  const [open, setOpen] = useState(false);
+  const recs = s.c.recordings;
+  const events = s.c.events.filter((e) => e.type !== "wrapup");
+  const aiRupees = Math.round(s.c.aiCost.reduce((t, r) => t + r.cost_usd, 0) * 85 * 10) / 10;
   return (
-    <Panel title="Wrap-up" right={<button onClick={s.summarize} disabled={!!s.busy || live || !s.callStarted} className="btn-primary py-1.5">{s.busy === "summary" ? "Writing…" : sum ? "Regenerate" : "Wrap up the call"}</button>}>
-      {s.callStarted && (missing.length > 0 || missingExtras.length > 0) && (
-        <div className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          <div className="font-medium">Not covered yet</div>
-          <ul className="mt-1 list-disc pl-5">
-            {missing.map((k) => {
-              const q = IC_QUESTIONS.find((x) => x.key === k)!;
-              return <li key={k}>{q.recruiterOnly ? "Comms rating (your call)" : q.ask || q.label}</li>;
-            })}
-            {missingExtras.map((q) => <li key={q}>{q}</li>)}
-          </ul>
+    <section className="card mt-4 p-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="shrink-0 text-xs font-medium text-muted">Recording</span>
+          {recs[0] ? (
+            <>
+              <audio controls preload="none" src={`/api/recordings/${recs[0].id}`} className="h-8 w-full max-w-sm" />
+              <span className="shrink-0 text-xs text-muted">{fmtDur(recs[0].duration_sec)}{recs.length > 1 ? ` · ${recs.length} calls` : ""}</span>
+            </>
+          ) : (
+            <span className="text-xs text-muted">{s.callStarted ? "None for this call (transcript added directly)" : "Saved here when the call ends"}</span>
+          )}
         </div>
-      )}
-      {s.busy === "summary" && <Thinking text="Scoring fit against the JD…" />}
-      {sum && s.busy !== "summary" && (
-        <div className="space-y-3 text-sm">
-          <div className="flex items-start gap-3">
-            <FitBadge score={sum.fitScore} />
-            <p className="leading-relaxed">{sum.fitRationale}</p>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <List title="Green flags" items={sum.greenFlags} tone="text-emerald-700" />
-            <List title="Red flags" items={sum.redFlags} tone="text-rose-700" />
-          </div>
-          <div className="rounded-lg bg-neutral-50 p-3"><span className="text-xs text-muted">Next step · </span>{sum.nextStep}</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted">Status (SOP rule)</span>
-            {sum.suggestedStatus ? (
-              <>
-                <StatusChip status={sum.suggestedStatus} />
-                {sum.suggestedStatus !== s.c.status && <button onClick={() => s.setStatus(sum.suggestedStatus!)} className="btn-ghost py-1 text-xs">Apply</button>}
-              </>
-            ) : (
-              <span className="text-xs text-amber-700">
-                {s.c.status === "Completed all info" ? `Marked complete by the caller with ${missing.length + missingExtras.length} answer(s) missing` : "IC incomplete: call back for the missing answers (status: Call scheduled for later)"}
-              </span>
-            )}
-          </div>
+        <div className="flex min-w-0 items-center gap-2 text-xs">
+          <span className="font-medium text-muted">Last activity</span>
+          <span className="truncate">{events[0] ? `${events[0].detail} · ${fmtTime(events[0].created_at)}` : "None yet"}</span>
         </div>
-      )}
-      {!sum && s.busy !== "summary" && <p className="text-sm text-muted">{s.callStarted ? "Click “Wrap up the call” for the fit score, flags, next step and status." : "Available after the call."}</p>}
-    </Panel>
-  );
-}
-
-function List({ title, items, tone }: { title: string; items: string[]; tone: string }) {
-  return (
-    <div>
-      <div className={`text-xs font-medium ${tone}`}>{title}</div>
-      <ul className="mt-1 space-y-0.5">{items.length ? items.map((f, i) => <li key={i}>• {f}</li>) : <li className="text-muted">None</li>}</ul>
-    </div>
-  );
-}
-
-/** Recordings + activity: what an account manager or admin checks later. */
-export function History({ s }: { s: ScreenState }) {
-  return (
-    <Panel title="Recordings & activity">
-      {s.c.recordings.length === 0 ? (
-        <p className="text-sm text-muted">{s.callStarted ? "No recording for this call (the transcript was added directly)." : "No recordings yet."}</p>
-      ) : (
-        <ul className="space-y-3">
-          {s.c.recordings.map((r) => (
-            <li key={r.id}>
-              <div className="mb-1 flex justify-between text-xs text-muted">
-                <span>{fmtTime(r.created_at)}{r.source === "demo" ? " · demo call" : ""}</span>
-                <span>{fmtDur(r.duration_sec)}</span>
-              </div>
-              <audio controls preload="none" src={`/api/recordings/${r.id}`} className="h-9 w-full" />
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-5 rounded-lg bg-neutral-50 p-3">
-        <AiCostTable rows={s.c.aiCost} title="AI cost for this candidate (measured)" />
+        <div className="text-xs"><span className="font-medium text-muted">AI cost</span> ₹{aiRupees}</div>
+        <button onClick={() => setOpen((o) => !o)} className="text-xs text-gold hover:underline">{open ? "Hide" : "All activity"}</button>
       </div>
-      <ol className="mt-5 space-y-2 border-l border-line pl-4 text-sm">
-        {s.c.events.filter((e) => e.type !== "wrapup").map((e) => (
-          <li key={e.id} className="relative">
-            <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-gold" />
-            <div>{e.detail}</div>
-            <div className="text-xs text-muted">{fmtTime(e.created_at)}</div>
-          </li>
-        ))}
-      </ol>
-    </Panel>
+      {open && (
+        <div className="mt-3 grid gap-4 border-t border-line pt-3 md:grid-cols-3">
+          <div className="space-y-2">
+            {recs.map((r) => (
+              <div key={r.id}>
+                <div className="mb-1 flex justify-between text-xs text-muted"><span>{fmtTime(r.created_at)}{r.source === "demo" ? " · demo call" : ""}</span><span>{fmtDur(r.duration_sec)}</span></div>
+                <audio controls preload="none" src={`/api/recordings/${r.id}`} className="h-8 w-full" />
+              </div>
+            ))}
+            {!recs.length && <p className="text-xs text-muted">No recordings.</p>}
+          </div>
+          <ol className="space-y-1.5 border-l border-line pl-4 text-xs">
+            {events.map((e) => (
+              <li key={e.id} className="relative">
+                <span className="absolute -left-[21px] top-1 h-2 w-2 rounded-full bg-gold" />
+                {e.detail} <span className="text-muted">· {fmtTime(e.created_at)}</span>
+              </li>
+            ))}
+          </ol>
+          <AiCostTable rows={s.c.aiCost} title="AI cost for this candidate (measured)" />
+        </div>
+      )}
+    </section>
   );
 }
 

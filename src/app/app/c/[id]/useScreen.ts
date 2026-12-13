@@ -189,7 +189,7 @@ export function useScreen(initial: Screen) {
     };
     r.onend = () => {
       if (rec.current === r) return r.start(); // Chrome stops on silence; keep listening until End call
-      setTimeout(extract, 400); // the call ended: the last words have arrived, read the whole call once
+      setTimeout(summarize, 400); // the call ended: read the whole call once (IC fill), then write the summary
     };
     rec.current = r;
     r.start();
@@ -231,7 +231,7 @@ export function useScreen(initial: Screen) {
       setTranscript(demo.timeline.map((l) => l.line).join("\n") + "\n");
       setDemoRunning(false);
       audio.current = null;
-      setTimeout(extract, 200);
+      setTimeout(summarize, 200);
       try {
         await logCall({ type: "ended", durationSec: demo.duration });
         const blob = await (await fetch("/demo/demo-call.m4a")).blob();

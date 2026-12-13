@@ -129,7 +129,7 @@ const MSGS: { from: number; to: number; t: string }[] = [
   { from: 1, to: 2, t: "whole transcript → answers + quotes (JSON)" },
   { from: 1, to: 1, t: "code: is each quote in the call?" },
   { from: 1, to: 0, t: "IC sheet filled · caller checks, edits" },
-  { from: 0, to: 1, t: "wrap up · POST /summary" },
+  { from: 1, to: 1, t: "right after: POST /summary (automatic)" },
   { from: 1, to: 2, t: "resume, JD, answers → fit, flags" },
   { from: 1, to: 1, t: "status set by the SOP rule" },
   { from: 1, to: 3, t: "save summary · events row" },
@@ -138,7 +138,7 @@ const PHASES: { from: number; to: number; title: string; lines: string[] }[] = [
   { from: 0, to: 2, title: "Before the call", lines: ["1 Claude call · ₹2"] },
   { from: 3, to: 4, title: "During the call", lines: ["No AI: nothing to pay"] },
   { from: 5, to: 9, title: "Call ends", lines: ["1 Claude call over the", "whole call · ₹1.6"] },
-  { from: 10, to: 13, title: "Wrap-up", lines: ["1 Claude call · ₹1.6", "status set by code"] },
+  { from: 10, to: 13, title: "Summary", lines: ["1 Claude call · ₹1.6", "status set by code"] },
 ];
 
 export function LiveCallSequence() {
@@ -264,7 +264,7 @@ export function ClassDiagram() {
       {([
         ["The caller opens a candidate", ["CandidateService.prep()", "→ ScreeningAI.prep() · Sonnet", "→ call script saved on the candidate"]],
         ["The call ends", ["FileStore.save() keeps the audio", "→ ScreeningAI.extract() · Sonnet", "→ Rules: quote check → IC sheet"]],
-        ["The caller clicks Wrap up", ["ScreeningAI.summarize() · Sonnet", "→ Rules: sopStatus() sets status", "→ EventLog.log() for metrics"]],
+        ["Right after the IC fill", ["ScreeningAI.summarize() · Sonnet", "→ Rules: sopStatus() sets status", "→ EventLog.log() for metrics"]],
         ["A candidate emails a resume", ["ResumeAgent.handle(email)", "→ newest PDF? FileStore.save()", "→ status moves on automatically"]],
       ] as [string, string[]][]).map(([t, lines], i) => {
         const w = (1136 - 3 * 10) / 4, x = 14 + i * (w + 10);

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { IC_QUESTIONS, amSummary, hikePercent, renderWriteUp, requiredKeys, type Answer } from "@/domain/ic";
+import { FitBadge, StatusChip } from "@/components/StatusChip";
+import { IC_QUESTIONS, amSummary, hikePercent, renderWriteUp, requiredKeys, shortLabel, type Answer } from "@/domain/ic";
 import type { ScreenState } from "../useScreen";
 import { Panel, Tabs } from "./ui";
 
@@ -123,18 +124,64 @@ function Row({ label, answer, missing, onEdit, tag }: { label: string; answer?: 
 /** What the account manager reads first. Built from the answers, so it updates with every edit. */
 function AmSummary({ s }: { s: ScreenState }) {
   const pts = amSummary(s.answers, s.c.status);
-  if (!pts.length) return null;
+  const sum = s.c.summary;
+  const missing = [...requiredKeys(s.answers).filter((k) => !s.answers[k]?.value).map(shortLabel),
+    ...s.c.job.extra_questions.filter((q) => !s.answers.extra?.[q]?.value)];
+  const live = s.listening || s.demoRunning;
+  if (!pts.length && !sum && s.busy !== "summary") return null;
   return (
     <div className="mb-3 rounded-lg border border-line bg-paper p-3">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted">For the account manager</div>
-      <ul className="mt-1.5 space-y-1 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-[11px] font-medium uppercase tracking-wide text-muted">For the account manager</div>
+        {s.callStarted && !live && (
+          <button onClick={s.summarize} disabled={!!s.busy} className="text-xs text-gold hover:underline disabled:opacity-50">
+            {s.busy === "summary" ? "Writing…" : sum ? "Update summary" : "Write summary"}
+          </button>
+        )}
+      </div>
+
+      {sum && s.busy !== "summary" && (
+        <div className="mt-2 flex items-start gap-2.5 border-b border-line pb-2.5">
+          <FitBadge score={sum.fitScore} />
+          <p className="text-sm leading-snug">{sum.fitRationale}</p>
+        </div>
+      )}
+      {s.busy === "summary" && <p className="mt-2 text-xs text-muted">Reading the call and scoring fit against the JD…</p>}
+
+      <ul className="mt-2 space-y-1 text-sm">
         {pts.map((p) => (
           <li key={p.text} className="flex gap-2">
             <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${p.flag ? "bg-amber-500" : "bg-emerald-500"}`} />
             <span className={p.flag ? "font-medium text-amber-900" : ""}>{p.text}</span>
           </li>
         ))}
+        {sum?.redFlags.slice(0, 3).map((f) => (
+          <li key={f} className="flex gap-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+            <span className="text-rose-800">{f}</span>
+          </li>
+        ))}
       </ul>
+
+      {sum && (
+        <div className="mt-2.5 space-y-1.5 border-t border-line pt-2.5 text-sm">
+          <div><span className="text-xs text-muted">Next step · </span>{sum.nextStep}</div>
+          {s.callStarted && missing.length > 0 && <div className="text-xs text-amber-800">Not covered: {missing.join(", ")}</div>}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-muted">Status by SOP rule:</span>
+            {sum.suggestedStatus ? (
+              <>
+                <StatusChip status={sum.suggestedStatus} />
+                {sum.suggestedStatus !== s.c.status && <button onClick={() => s.setStatus(sum.suggestedStatus!)} className="btn-ghost py-0.5 text-xs">Apply</button>}
+              </>
+            ) : (
+              <span className="text-amber-800">
+                {s.c.status === "Completed all info" ? "marked complete by the caller with answers missing" : "IC incomplete: call back for the missing answers"}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

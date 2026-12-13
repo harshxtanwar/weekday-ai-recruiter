@@ -20,6 +20,6 @@ export type AiStep = "prep" | "extract" | "summary" | "audit";
 export const STEP_LABEL: Record<AiStep, string> = {
   prep: "Call script (JD × resume)",
   extract: "IC fill (after the call)",
-  summary: "Wrap-up summary",
+  summary: "Summary for the AM",
   audit: "Admin QA check",
 };

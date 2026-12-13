@@ -60,7 +60,7 @@ const AUTOMATIONS: { icon: IconName; name: string; when: string; does: string }[
   { icon: "file", name: "Resume agent", when: "Scheduled · every “Resume follow up” profile", does: "Reads replies to outbound campaigns, picks the latest resume after checks (a PDF, the right sender, newer than the one on file) and uploads it." },
   { icon: "list", name: "Call script", when: "Before the call", does: "15 IC questions, client questions and career gaps with dates. The caller ticks each step off." },
   { icon: "phone", name: "IC fill", when: "Once, when the call ends", does: "Reads the whole call and fills every answer with the quote it came from. The caller checks it." },
-  { icon: "check", name: "Wrap-up", when: "When the caller clicks Wrap up", does: "Fit score, flags, status by the SOP rule, write-up in the team's format." },
+  { icon: "check", name: "Summary", when: "Automatically, right after the IC fill", does: "Fit score, red flags, next step and status by the SOP rule, shown to the account manager; write-up in the team's format." },
   { icon: "shield", name: "QA check", when: "Admin, on demand", does: "Flags answers that contradict the recording." },
 ];
 
@@ -164,7 +164,7 @@ export default function Doc() {
           <Tiles cols="sm:grid-cols-2 xl:grid-cols-4">
             <Tile value="₹2.0" label="Call script" note="Once, before the call · Sonnet" />
             <Tile value="₹1.6" label="IC fill" note="Once, after the call · Sonnet" />
-            <Tile value="₹1.6" label="Summary" note="Once, at wrap-up · Sonnet" />
+            <Tile value="₹1.6" label="Summary" note="Once, after the IC fill · Sonnet" />
             <Tile value="~₹5" label="Per candidate" note="₹5.2 measured; a 7-min call adds under ₹1" accent />
           </Tiles>
           <div className="mt-5 grid gap-4 md:grid-cols-2">

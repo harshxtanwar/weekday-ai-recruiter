@@ -8,7 +8,7 @@ import { STATUSES, type Status } from "@/domain/ic";
 import { CallBrief } from "./parts/CallBrief";
 import { IcSheet } from "./parts/IcSheet";
 import { LiveCall } from "./parts/LiveCall";
-import { History, QaPanel, WrapUp } from "./parts/WrapUp";
+import { CallStrip, QaPanel } from "./parts/WrapUp";
 import { useScreen, type Screen } from "./useScreen";
 
 export default function Workspace({ initial, caller }: { initial: Screen; caller: string }) {
@@ -40,16 +40,14 @@ export default function Workspace({ initial, caller }: { initial: Screen; caller
       </div>
       {s.error && <p className="mt-3 rounded-lg bg-rose-50 px-4 py-2 text-sm text-rose-700">{s.error}</p>}
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1.05fr_1fr_1.05fr]">
+      <CallStrip s={s} />
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.05fr_1fr_1.05fr]">
         <CallBrief s={s} caller={caller} />
         <LiveCall s={s} />
         <IcSheet s={s} caller={caller} />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.05fr_1fr_1.05fr]">
-        <WrapUp s={s} />
-        <History s={s} />
-        {admin ? <QaPanel s={s} /> : <div className="hidden lg:block" />}
-      </div>
+      {admin && <div className="mt-4 lg:ml-auto lg:w-1/3"><QaPanel s={s} /></div>}
     </div>
   );
 }
